@@ -10,9 +10,9 @@
   <meta property="og:image" content="https://junlinpeng.github.io/wetalk/assets/og-card.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://junlinpeng.github.io/wetalk/assets/og-card.png" />
-  <meta name="theme-color" content="#F7F4EC" />
+  <meta name="theme-color" content="#080b16" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="v2/css/styles.css?v=7" />
+  <link rel="stylesheet" href="v2/css/styles.css?v=8" />
   <style>
     .sidebar__user{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:8px 0 4px;border-top:1px solid var(--border);}
     .sidebar__avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:0 0 auto;}
@@ -31,10 +31,10 @@
       .sidebar__new::before{content:"+";font-size:22px;}
     }
   </style>
+  <link rel="stylesheet" href="css/astronomy.css" />
 </head>
 <body>
   <div class="app">
-    <button class="mobile-menu-btn" id="v2MobileMenu" type="button" aria-label="Open menu" title="Menu">&#9776;</button>
     <!-- ===================== LEFT SIDEBAR ===================== -->
     <aside class="sidebar">
       <div class="sidebar__brand">
@@ -45,6 +45,7 @@
         </div>
       </div>
 
+      <button class="mobile-menu-btn" id="v2MobileMenu" type="button" aria-label="Open menu" title="Menu">&#9776;</button>
       <button class="sidebar__new" id="btnNewWork">+ New Practice</button>
 
       <div class="sidebar__section-title">Previous Work</div>
@@ -76,19 +77,19 @@
           <p class="home__sub">Choose a practice mode to begin.</p>
         </header>
         <div class="mode-grid">
-          <button class="mode-card" data-mode="impromptu">
+          <button class="mode-card sky-nebula" data-mode="impromptu">
             <span class="mode-card__icon">🎤</span>
             <h2>Impromptu Speech</h2>
             <p>Draw a surprise topic, prepare and speak under the timer, then get scored on organization, analysis, delivery and creativity.</p>
             <span class="mode-card__go">Start &rarr;</span>
           </button>
-          <button class="mode-card" data-mode="interview">
+          <button class="mode-card sky-galaxy" data-mode="interview">
             <span class="mode-card__icon">🎥</span>
             <h2>Vericant Interview</h2>
             <p>Simulate the real Vericant admissions interview: 5 sections including a picture task, scored on the SEE rubric (0–6).</p>
             <span class="mode-card__go">Start &rarr;</span>
           </button>
-          <button class="mode-card" data-mode="toefl">
+          <button class="mode-card sky-moon" data-mode="toefl">
             <span class="mode-card__icon">🗣️</span>
             <h2>TOEFL Oral Preparation</h2>
             <p>Four TOEFL questions read aloud one at a time. Answer in 45 seconds each, then get a TOEFL-rubric score and AI feedback.</p>
@@ -300,14 +301,22 @@
   <script src="v2/js/data.js?v=7"></script>
   <script src="v2/js/topics.js?v=7"></script>
   <script src="v2/js/v2-ai.js?v=1"></script>
-  <script src="v2/js/v2-cloud.js?v=1"></script>
-  <script src="v2/js/app.js?v=9"></script>
+  <script src="v2/js/v2-cloud.js?v=2"></script>
+  <script src="v2/js/app.js?v=10"></script>
   <script>
     (function () {
       "use strict";
       try {
         var session = window.WetalkAuth && WetalkAuth.getSession ? WetalkAuth.getSession() : null;
         if (!session) return;
+        function checkAccount() {
+          var current = WetalkAuth.getSession();
+          if (!current || current.id !== session.id) window.location.reload();
+        }
+        window.addEventListener("storage", function (event) {
+          if (event.key === "wetalk.session" || event.key === null) checkAccount();
+        });
+        window.addEventListener("pageshow", checkAccount);
         var name = session.username || session.email || "Account";
         var avatar = document.getElementById("v2Avatar");
         var label = document.getElementById("v2Username");

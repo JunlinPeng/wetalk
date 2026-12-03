@@ -23,6 +23,7 @@ const { startServer } = require("../helpers/static-server");
 const SPECS = [
   require("./specs/http.spec"),
   require("./specs/v2.spec"),
+  require("./specs/preview-practice.spec"),
   require("./specs/pages.spec"),
   require("./specs/links.spec"),
   require("./specs/a11y.spec"),

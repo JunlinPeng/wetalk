@@ -8,6 +8,9 @@ cloud-synced 'Previous Work' sidebar on the left.
 
 **Live site:** <https://junlinpeng.github.io/wetalk/>
 
+The site shares a deep-space theme across its landing page, account screens
+and practice tools. The astronomical artwork is bundled locally in WebP format.
+
 ## Practice modes
 
 - **Impromptu Speech** - draw an NSDA-style topic (12 languages, difficulty and
@@ -38,6 +41,11 @@ even when AI is unavailable.
 If you fork the repository without configuring Supabase, the app automatically
 runs in **Preview mode**: accounts and history stay in the browser and a slim
 banner says so, so the site still works end-to-end before a backend exists.
+
+Saved practice history is cached separately for each account on a shared device.
+Older versions used a single browser cache without account identifiers. That cache
+is preserved on the device. Only account-owned cloud sessions are restored
+automatically when upgrading.
 
 Setup guides:
 

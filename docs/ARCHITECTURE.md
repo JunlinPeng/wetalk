@@ -95,7 +95,7 @@ Quota: 20 requests/user/UTC-day (`DAILY_AI_LIMIT`) and a global 500/day cap
 
 ## History and cloud sync
 
-The v2 workspace writes finished sessions to `localStorage[wetalk.v2.history]`
+The v2 workspace writes finished sessions to `localStorage["wetalk.v2.history." + accountId]`
 immediately (synchronous render, offline support). `saveHistory()` also calls
 `WetalkV2Cloud.onLocalChange(list)`, which debounces then:
 

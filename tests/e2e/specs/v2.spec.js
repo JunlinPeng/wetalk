@@ -280,7 +280,7 @@ module.exports = {
             const session = window.WetalkAuth ? WetalkAuth.getSession() : null;
             if (!client || !session) return { ok: false, error: "no Supabase client/session" };
             const res = await client.from("sessions").delete().eq("user_id", session.id).eq("id", testIdArg);
-            try { localStorage.removeItem("wetalk.v2.history"); } catch (e) {}
+            try { localStorage.removeItem("wetalk.v2.history." + WetalkAuth.getSession().id); } catch (e) {}
             return { ok: !res.error, error: res.error ? res.error.message : "" };
           }, testId);
 
@@ -331,7 +331,7 @@ module.exports = {
         );
 
         // Wipe the local cache, reload, and expect the cloud pull to restore it.
-        await page.evaluate(() => { try { localStorage.removeItem("wetalk.v2.history"); } catch (e) {} });
+        await page.evaluate(() => { try { localStorage.removeItem("wetalk.v2.history." + WetalkAuth.getSession().id); } catch (e) {} });
         await page.reload({ waitUntil: "load" });
         assert(/\/app\.html(\?|$)/.test(page.url()), "reload bounced to " + page.url());
         const deadline = Date.now() + 25000;
