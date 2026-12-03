@@ -86,7 +86,7 @@
 
   // Read text aloud; returns false when speech synthesis is unavailable so the
   // caller can fall back to showing the question in text form.
-  function speakQuestion(text, onEnd) {
+  function speakQuestion(text, onEnd, onError) {
     if (!ttsAvailable()) return false;
     refreshVoices();
     cancelSpeech();
@@ -98,14 +98,14 @@
     u.rate = 0.95;
     u.pitch = 1;
     u.volume = 1;
-    function finish() {
+    function finish(callback) {
       if (token !== speechToken) return;
       speechToken++;
-      onEnd();
+      callback();
     }
-    u.onend = finish;
-    u.onerror = finish;
-    try { global.speechSynthesis.speak(u); } catch (e) { finish(); }
+    u.onend = function () { finish(onEnd); };
+    u.onerror = function () { finish(onError); };
+    try { global.speechSynthesis.speak(u); } catch (e) { finish(onError); }
     return true;
   }
 
@@ -294,6 +294,16 @@
   }
 
   // ---------------- Spinning topic generator ----------------
+  var rollTimer = null;
+  var rollingButton = null;
+
+  function stopRoll() {
+    clearTimeout(rollTimer);
+    if (rollingButton) rollingButton.disabled = false;
+    rollingButton = null;
+    rollTimer = null;
+  }
+
   function spin(mode) {
     var textEl = mode === "impromptu" ? $("topicText") : (mode === "interview" ? $("interviewText") : $("toeflText"));
     var btn = mode === "impromptu" ? $("btnSpin") : (mode === "interview" ? $("btnInterviewSpin") : $("btnToeflSpin"));
@@ -319,6 +329,7 @@
     textEl.classList.remove("is-settled", "is-placeholder");
 
     btn.disabled = true;
+    rollingButton = btn;
     var count = 0, interval = 55, maxRolls = 16;
     (function roll() {
       var item = pool[Math.floor(Math.random() * pool.length)];
@@ -336,7 +347,7 @@
         textEl.classList.remove("is-rolling");
         textEl.classList.add("is-settled");
         setTimeout(function () { textEl.classList.remove("is-settled"); }, 500);
-        btn.disabled = false;
+        stopRoll();
         actions.hidden = false;
 
         var speechLang = "en-US";
@@ -370,12 +381,13 @@
         return;
       }
       interval += 16;
-      setTimeout(roll, interval);
+      rollTimer = setTimeout(roll, interval);
     })();
   }
 
   // ---------------- Views ----------------
   function showView(name) {
+    stopRoll();
     state.mode = name;
     var views = ["home", "impromptu", "interview", "toefl", "practice", "results", "history"];
     views.forEach(function (v) {
@@ -410,7 +422,7 @@
   var session = null;
   var recognition = null;
   var recognitionRetries = 0;
-  var restartPending = false;
+  var restartTimer = null;
   var manualTranscript = false;
 
   function stopSession() {
@@ -543,6 +555,7 @@
   }
 
   function resetTranscriptUI() {
+    manualTranscript = false;
     $("transcriptBox").textContent = "Your spoken words will appear here as you speak.";
     $("transcriptBox").hidden = false;
     $("transcriptManual").hidden = true;
@@ -607,6 +620,7 @@
   function startQuestionReadAloud() {
     if (!isReadAloudMode() || !session.isSeq) return;
     session.phase = "listening";
+    session.ttsOk = true;
     session.running = false;
     session.remaining = session.speakSec;
     session.speakStart = 0;
@@ -628,17 +642,7 @@
     $("transcriptStatus").classList.remove("is-listening");
     $("transcriptBox").textContent = "The question is being read aloud. Recording starts automatically when it finishes.";
 
-    var text = session.questions[session.qIndex].text;
-    if (!speakQuestion(text, beginRecording)) {
-      // No speech synthesis: reveal the question and let the user start manually.
-      session.ttsOk = false;
-      renderCurrentQuestion();
-      $("btnStartSpeaking").hidden = false;
-      $("btnReplay").hidden = true;
-      $("timerPhase").textContent = "Ready";
-      $("timerHint").textContent = "Text-to-speech is unavailable — read the question above, then press “Start Speaking”.";
-      $("transcriptBox").textContent = "Read the question above, then press “Start Speaking”.";
-    }
+    replayQuestion();
   }
 
   function beginRecording() {
@@ -650,6 +654,7 @@
     session.speakStart = Date.now();
     renderTimer();
 
+    $("btnStartSpeaking").hidden = true;
     if (session.ttsOk !== false) $("practicePrompt").textContent = "🎤 Answer out loud";
     $("btnReplay").hidden = true;
     $("btnFinish").hidden = false;
@@ -667,7 +672,7 @@
   function replayQuestion() {
     if (!isReadAloudMode() || session.phase !== "listening") return;
     var text = session.questions[session.qIndex].text;
-    if (!speakQuestion(text, beginRecording)) {
+    function showTextQuestion() {
       session.ttsOk = false;
       renderCurrentQuestion();
       $("btnReplay").hidden = true;
@@ -676,6 +681,7 @@
       $("timerHint").textContent = "Text-to-speech is unavailable — read the question above, then press “Start Speaking”.";
       $("transcriptBox").textContent = "Read the question above, then press “Start Speaking”.";
     }
+    if (!speakQuestion(text, beginRecording, showTextQuestion)) showTextQuestion();
   }
 
   function tick() {
@@ -770,7 +776,7 @@
   function getTranscript() {
     var manual = $("transcriptManual").value || "";
     var live = ((session.transcript || "") + " " + (session.interim || "")).trim();
-    return live || manual.trim();
+    return manualTranscript ? manual.trim() : live;
   }
 
   function buildRecognition() {
@@ -812,11 +818,10 @@
     if (manualTranscript) return;
     if (!session || session.phase !== "speaking" || !session.running) return;
     if (recognitionRetries >= 5) { enableManualTranscript(); return; }
-    if (restartPending) return;
-    restartPending = true;
+    if (restartTimer !== null) return;
     recognitionRetries++;
-    setTimeout(function () {
-      restartPending = false;
+    restartTimer = setTimeout(function () {
+      restartTimer = null;
       if (!session || session.phase !== "speaking" || !session.running) return;
       if (recognition) { try { recognition.abort(); } catch (e) {} }
       recognition = buildRecognition();
@@ -835,6 +840,8 @@
   }
 
   function stopRecognition() {
+    clearTimeout(restartTimer);
+    restartTimer = null;
     if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
     recognitionRetries = 0;
     var st = $("transcriptStatus");
@@ -842,6 +849,9 @@
   }
 
   function enableManualTranscript() {
+    if (manualTranscript) return;
+    $("transcriptManual").value = getTranscript();
+    stopRecognition();
     manualTranscript = true;
     $("transcriptBox").hidden = true;
     $("transcriptManual").hidden = false;
@@ -1500,19 +1510,18 @@
   }
 
   // ---------------- History ----------------
-  var HISTORY_KEY = "wetalk.v2.history";
-
   function getHistory() {
-    try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (e) { return []; }
+    return global.WetalkV2Cloud.readLocal();
   }
   function saveHistory(list) {
-    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
+    if (!global.WetalkV2Cloud.writeLocal(list)) return false;
     // Mirror the change to the signed-in account's cloud history.
     try {
       if (global.WetalkV2Cloud && typeof global.WetalkV2Cloud.onLocalChange === "function") {
         global.WetalkV2Cloud.onLocalChange(list);
       }
     } catch (e) {}
+    return true;
   }
 
   var MODE_ICON = { impromptu: "🎤", interview: "🎥", toefl: "🗣️" };
@@ -1622,7 +1631,7 @@
     if (!r) return;
     var list = getHistory();
     list.unshift(r);
-    saveHistory(list.slice(0, 300));
+    if (!saveHistory(list.slice(0, 300))) { toast("Could not save this practice on this device."); return; }
     toast("Saved to your work.");
     openHistory(r.id);
   }
@@ -1670,7 +1679,10 @@
     $("btnHistoryDelete").addEventListener("click", function () {
       var id = state.viewHistoryId;
       if (!id) return;
-      saveHistory(getHistory().filter(function (w) { return w.id !== id; }));
+      if (!saveHistory(getHistory().filter(function (w) { return w.id !== id; }))) {
+        toast("Could not delete this practice.");
+        return;
+      }
       // The sidebar is rendered from localStorage, so it has to be re-rendered
       // here as well - otherwise the deleted work stays visible in "Previous
       // Work" until some other action happens to refresh the list.
@@ -1682,7 +1694,9 @@
     $("btnClearHistory").addEventListener("click", function () {
       if (!getHistory().length) { toast("No history to clear."); return; }
       if (confirm("Clear all previous work? This cannot be undone.")) {
-        saveHistory([]);
+        if (!saveHistory([])) { toast("Could not clear history."); return; }
+        state.viewHistoryId = null;
+        if (state.mode === "history") goHome();
         toast("History cleared.");
         renderHistory();
       }

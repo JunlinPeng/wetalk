@@ -117,6 +117,11 @@ exercise the files that ship - no copies.
 
 ### End-to-end (`tests/e2e/specs/`)
 
+- `preview-practice.spec.js` runs all three modes in isolated Preview accounts,
+  including unavailable speech services, partial dictation followed by typing,
+  results, persistence after reload, account switching and history removal.
+  These browser checks block external requests and need no QA credentials.
+
 - `http.spec.js` - every `.html` returns 200, every local `href`/`src` referenced
   by a page resolves, document shell checks (doctype/charset/lang/title/viewport),
   `.nojekyll` present, heuristic secret scan of shipped `js/`. Runs without a

@@ -43,7 +43,7 @@ h1, h2, h3, h4 { font-family: var(--font); color: var(--heading); font-weight: 7
 
 button { font-family: var(--font); cursor: pointer; }
 
-.hidden { display: none !important; }
+[hidden], .hidden { display: none !important; }
 
 /* ===================== LAYOUT ===================== */
 .app { display: flex; height: 100vh; width: 100%; overflow: hidden; }

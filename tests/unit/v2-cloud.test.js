@@ -1,7 +1,7 @@
 /* ============================================================
    Unit tests: v2/js/v2-cloud.js - Supabase sessions sync
 
-   The v2 "Previous Work" list lives in localStorage["wetalk.v2.history"]
+   The v2 "Previous Work" list lives in an account-specific localStorage key
    and is mirrored to public.sessions for the signed-in account. These
    tests load the shipped script into the fake window from
    tests/helpers/mock-browser.js and exercise:
@@ -26,8 +26,8 @@ const { createWindow, loadScripts, siteFileExists } = require("../helpers/mock-b
 const CLOUD_PRESENT = siteFileExists("v2/js/v2-cloud.js");
 const MISSING_REASON = "PENDING: v2/js/v2-cloud.js has not landed yet";
 
-const HISTORY_KEY = "wetalk.v2.history";
 const USER_ID = "3f2504e0-4f89-41d3-9a0c-0305e82c3301";
+const HISTORY_KEY = "wetalk.v2.history." + USER_ID;
 const CONFIG = {
   supabaseUrl: "https://example.supabase.co",
   supabaseAnonKey: "public-anon",
@@ -162,6 +162,25 @@ function deletesOf(client) {
   return client.calls.filter((call) => call.op === "delete");
 }
 
+test("account switches discard pending cloud writes and preserve unowned legacy data", async () => {
+  const client = createMockClient();
+  const win = loadCloud({ client });
+  const cloud = win.WetalkV2Cloud;
+  const legacy = JSON.stringify([session("legacy", 1)]);
+  win.__storage.setItem("wetalk.v2.history", legacy);
+  assert.deepEqual(plain(await cloud.init()), []);
+  const work = [session("first-user", 2)];
+  assert.equal(cloud.writeLocal(work), true);
+  cloud.onLocalChange(work);
+  win.WetalkAuth.getSession = () => ({ id: "40eaf385-66a6-4b3d-95e1-d87ac1427958" });
+  assert.equal(await cloud._flushNow(), false);
+  assert.deepEqual(plain(cloud.readLocal()), []);
+  assert.equal(cloud.writeLocal([]), false);
+  assert.deepEqual(cacheOf(win), work);
+  assert.equal(win.__storage.getItem("wetalk.v2.history"), legacy);
+  assert.equal(upsertsOf(client).length, 0);
+});
+
 /* ============================================================
    Module surface + the live `enabled` getter
    ============================================================ */
@@ -223,7 +242,7 @@ test("v2 cloud: signed-out visitors make every sync method a silent no-op", { sk
   const win = loadCloud({ client: client, session: null, local: [session("kept", 500)] });
   const cloud = win.WetalkV2Cloud;
 
-  assert.deepEqual(plain(await cloud.init()).map((item) => item.id), ["kept"], "init keeps the local cache");
+  assert.deepEqual(plain(await cloud.init()).map((item) => item.id), [], "signed-out visitors cannot read account history");
   assert.deepEqual(plain(await cloud.pull()), []);
   cloud.onLocalChange([session("kept", 500)]);
   assert.equal(await cloud._flushNow(), false);

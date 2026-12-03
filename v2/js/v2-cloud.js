@@ -2,7 +2,7 @@
    Wetalk v2 - cloud history sync (Supabase)
 
    Keeps the v2 "Previous Work" list in public.sessions for the
-   signed-in account while localStorage["wetalk.v2.history"] stays
+   signed-in account while the per-account local cache stays
    the instant / offline cache.
 
    Cloud rows: public.sessions(id text PK, user_id uuid, mode text,
@@ -32,7 +32,8 @@
 (function (global) {
   "use strict";
 
-  var HISTORY_KEY = "wetalk.v2.history";
+  var ownerId = (getSession() || {}).id;
+  var cacheKey = ownerId ? "wetalk.v2.history." + ownerId : null;
   var TABLE_SESSIONS = "sessions";
   var DEBOUNCE_MS = 700;
   var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -100,14 +101,19 @@
   }
 
   function isEnabled() {
-    return configured() && !isPreviewMode() && !!userId() && !!getClient();
+    return ownsCache() && configured() && !isPreviewMode() && !!userId() && !!getClient();
   }
 
   /* ---------- local cache ---------- */
 
+  function ownsCache() {
+    return !!cacheKey && (getSession() || {}).id === ownerId;
+  }
+
   function readLocal() {
+    if (!ownsCache()) return [];
     try {
-      var raw = global.localStorage ? global.localStorage.getItem(HISTORY_KEY) : null;
+      var raw = global.localStorage ? global.localStorage.getItem(cacheKey) : null;
       var list = raw ? JSON.parse(raw) : [];
       return Array.isArray(list) ? list : [];
     } catch (e) {
@@ -116,8 +122,9 @@
   }
 
   function writeLocal(list) {
+    if (!ownsCache()) return false;
     try {
-      global.localStorage.setItem(HISTORY_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+      global.localStorage.setItem(cacheKey, JSON.stringify(Array.isArray(list) ? list : []));
       return true;
     } catch (e) {
       log("could not write the local history cache", e);
@@ -491,6 +498,8 @@
   }
 
   var api = {
+    readLocal: readLocal,
+    writeLocal: writeLocal,
     init: init,
     onLocalChange: onLocalChange,
     pull: pull,
