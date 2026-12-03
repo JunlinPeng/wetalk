@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- Versioned the shared stylesheet so returning visitors receive font updates.
+
 - Saved practice history is isolated by account on shared devices.
 - Practice controls follow the active stage. Leaving a topic draw cancels it,
   and clearing history closes a deleted session's detail view.
