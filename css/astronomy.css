@@ -22,8 +22,10 @@
   --shadow-md: 0 12px 34px #02030b45;
   --shadow-lg: 0 24px 64px #02030b66;
   --focus-ring: 0 0 0 4px #b6a0ff52;
-  --font: "Segoe UI", Roboto, Arial, sans-serif;
-  --display: Georgia, "Times New Roman", serif;
+  --font: "Times New Roman", Times, serif;
+  --display: var(--font);
+  --fs: var(--font);
+  --fm: var(--font);
   --n9: var(--bg);
   --n7: var(--surface);
   --b5: #989cca;
@@ -37,8 +39,12 @@
 }
 
 body {
+  font-family: var(--font);
   color: var(--text);
   background: linear-gradient(#080b16ed, #080b16f4), var(--nebula) center / cover fixed, var(--bg);
+}
+button, input, select, option, textarea, pre, code, kbd, samp, ::file-selector-button {
+  font-family: var(--font);
 }
 :focus-visible { outline: 2px solid #dacaff; outline-offset: 3px; }
 h1, h2, h3, .brand__name, .brand-name, .proof__value {
