@@ -224,3 +224,85 @@ body:has(.page > .card) {
   .main { padding: 20px 16px; }
   .home__header { margin-bottom: 18px; }
 }
+
+/* The landing page pairs an astronomy print with a warm-up question. */
+.landing { background: var(--bg); }
+.landing .container { max-width: 1216px; }
+.landing .brand__mark { background: transparent; border-radius: 50%; }
+.landing .site-nav .btn, .opening-copy .btn { border-radius: 5px; }
+.opening {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: clamp(26px, 5vw, 84px);
+  padding-block: clamp(48px, 6vw, 90px);
+}
+.opening-copy .btn { width: fit-content; padding-inline: 24px; }
+.opening-copy h1 {
+  font-size: clamp(3.8rem, 6.7vw, 6.4rem);
+  font-weight: 400;
+  line-height: .94;
+  letter-spacing: -.055em;
+  margin: 0 0 24px;
+}
+.opening-copy em { color: #cfc0f4; font-weight: 400; }
+.opening-copy p { max-width: 38ch; color: var(--muted-strong); font-size: 1.18rem; line-height: 1.5; margin: 0 0 24px; }
+.prompt-desk {
+  display: grid;
+  align-content: end;
+  min-height: clamp(338px, 32vw, 455px);
+  padding: clamp(20px, 2.7vw, 38px);
+  background: #202238 var(--rings) 74% 40% / cover;
+  border: 1px solid var(--border);
+}
+.prompt-sheet {
+  position: relative;
+  background: #f4eee2;
+  color: #252232;
+  padding: clamp(19px, 2.1vw, 30px);
+  margin-right: clamp(0px, 1.8vw, 27px);
+  box-shadow: 4px 5px 0 #c3b8aa;
+}
+.sheet-label { color: #5e515f; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 14px; }
+.sheet-question { min-height: 2.3em; font: 400 clamp(1.6rem, 2.4vw, 2.45rem)/1.13 var(--font); letter-spacing: -.025em; margin-bottom: 20px; }
+.sheet-foot, .foot-line { display: flex; align-items: center; gap: 14px; }
+.sheet-foot { justify-content: space-between; border-top: 1px solid #c4bcae; padding-top: 8px; font-size: .9rem; color: #665e60; }
+.sheet-foot button { background: transparent; border: 0; color: #3a2e51; padding: 7px 0 7px 8px; text-decoration: underline; text-underline-offset: 3px; font-size: inherit; }
+.sheet-foot button:focus-visible { outline-color: #503779; }
+.format-section h2, .reading-section h2 { font-weight: 400; letter-spacing: -.04em; font-size: clamp(2rem, 3.4vw, 3.3rem); }
+.format-list { padding: 0; margin: 20px 0 0; list-style: none; }
+.format-list li {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr minmax(125px, .5fr);
+  align-items: baseline;
+  gap: 3vw;
+  padding: 23px 0;
+  border-top: 1px solid var(--border);
+}
+.format-list li:last-child { border-bottom: 1px solid var(--border); }
+.format-list h3 { font-size: clamp(1.38rem, 2vw, 1.9rem); font-weight: 400; margin: 0; }
+.format-list p, .reading-section p { margin: 0; color: var(--muted-strong); }
+.format-list span { text-align: right; color: var(--accent); font-style: italic; }
+.reading-section { display: grid; grid-template-columns: 1fr 1fr; gap: 9%; padding-block: clamp(38px, 5vw, 78px); }
+.reading-section + .reading-section { padding-top: 0; }
+.reading-section p + p { margin-top: 12px; }
+.field-note { border-left: 2px solid #9787ae; padding: 6px 0 6px 24px; align-self: center; }
+.field-note h3 { color: var(--accent); font-size: 1rem; font-weight: 400; }
+.field-note p { font-size: 1.4rem; line-height: 1.3; }
+.question-list details { border-top: 1px solid var(--border); }
+.question-list details:last-child { border-bottom: 1px solid var(--border); }
+.question-list summary { padding: 14px 0; cursor: pointer; color: var(--heading); }
+.question-list p { margin-bottom: 18px; }
+.landing .site-foot { padding: 22px 0; background: var(--bg); }
+.foot-line strong { margin-right: auto; font-size: 1.25rem; }
+.foot-line a { color: var(--muted-strong); }
+@media (max-width: 700px) {
+  .opening, .reading-section { grid-template-columns: 1fr; gap: 25px; }
+  .opening { padding-block: 35px; }
+  .prompt-desk { min-height: 265px; padding: 40px 18px 20px; }
+  .prompt-sheet { margin-right: 0; }
+  .format-list li { grid-template-columns: 1fr auto; gap: 7px 14px; padding: 18px 0; }
+  .format-list p { grid-row: 2; grid-column: 1 / -1; }
+  .format-list span { font-size: .875rem; }
+  .reading-section h2 { margin: 0 0 10px; }
+}

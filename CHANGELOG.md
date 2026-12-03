@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Added a warm-up topic draw to the homepage and condensed the practice format guide.
+
 - Unified headings, body text, form controls and practice timers in Times New Roman.
 - Applied a deep-space theme across the website, with locally hosted astronomical
   artwork and a compact practice navigation bar on phones.

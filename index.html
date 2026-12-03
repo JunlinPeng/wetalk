@@ -44,41 +44,40 @@
   }
   </script>
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Is Wetalk free?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Create an account with email or GitHub and every practice mode is free, including AI examiner feedback (with a daily allowance) and cloud-saved history. There is nothing to install and no API key to configure." }
-      },
-      {
-        "@type": "Question",
-        "name": "How can I practice TOEFL speaking online?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Open the TOEFL Oral Preparation mode in Wetalk: four official-style speaking questions are read aloud one at a time, you answer each within 45 seconds, and your answers are scored on the TOEFL rubric for delivery, language use and topic development, with AI feedback on what to fix." }
-      },
-      {
-        "@type": "Question",
-        "name": "What is the Vericant interview and how do I prepare for it?",
-        "acceptedAnswer": { "@type": "Answer", "text": "The Vericant interview is a recorded spoken-English interview used in K-12 school admissions, with five sections: introduction, picture task, in-depth questions, reflective questions and free speech. Wetalk simulates the full flow with per-section timers and follow-up questions, then scores you on the SEE rubric out of 6." }
-      },
-      {
-        "@type": "Question",
-        "name": "How do I practice impromptu speaking?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Draw an NSDA-style topic in Wetalk's Impromptu Speech mode, then prepare and speak under the 7:00 clock with a 30-second grace period. Each round is scored on organisation, analysis, delivery and creativity, and saved so you can track progress over time." }
-      },
-      {
-        "@type": "Question",
-        "name": "Does Wetalk work on a phone or school laptop?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Wetalk runs entirely in the browser - no app, extension or install. Sign in, allow microphone access for the session, and start talking. Your history syncs across devices through your account." }
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is Wetalk free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. A free account includes all three practice formats, saved sessions and a daily allowance of AI feedback."
       }
-    ]
-  }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I practise on my phone?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Open Wetalk in a browser on your phone or laptop. When your browser supports dictation, allow microphone access to see your words appear as you speak."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where can I find an earlier answer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sign in and open Previous Work. Choose a session to read the topic, your transcript, scores and feedback together."
+      }
+    }
+  ]
+}
   </script>
-  <link rel="stylesheet" href="css/astronomy.css?v=e749742a7ba4" />
+  <link rel="stylesheet" href="css/astronomy.css?v=fdc4354a81c6" />
 </head>
-<body>
+<body class="landing">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-nav" id="top">
@@ -88,9 +87,8 @@
         <span class="brand__name">Wetalk</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a class="nav-link" href="#features">Features</a>
         <a class="nav-link" href="#how">How it works</a>
-        <a class="nav-link" href="#modes">Modes</a>
+        <a class="nav-link" href="#modes">Practice formats</a>
         <a class="nav-link" href="#faq">FAQ</a>
       </nav>
       <div class="nav-actions">
@@ -101,387 +99,43 @@
   </header>
 
   <main id="main">
-    <!-- Hero -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero__grid">
-        <div class="hero__copy">
-          <p class="eyebrow">Speaking practice for real exams</p>
-          <h1 class="hero__title" id="hero-title">Practice speaking<br><span class="accent">with confidence.</span></h1>
-          <p class="hero__sub">Rehearse an impromptu speech, a Vericant interview or a TOEFL answer. Get timed practice and feedback on your own words.</p>
-          <div class="hero__actions">
-            <a class="btn btn--primary btn--lg" href="signup.html" data-signed-in-href="app.html" data-signed-in-text="Open the app">Get started free</a>
-            <a class="btn btn--secondary btn--lg" href="#modes">Explore modes</a>
-          </div>
-          <p class="hero__note">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m4 12.5 5 5L20 6.5" />
-            </svg>
-            <span>Free in your browser. AI feedback included.</span>
-          </p>
-        </div>
-
-
+    <section class="opening container" aria-labelledby="hero-title">
+      <div class="opening-copy">
+        <h1 id="hero-title">Speaking takes<br><em>practice.</em></h1>
+        <p>Rehearse a speech, an interview or a timed answer. Come back to your own words and decide what to try next.</p>
+        <a class="btn btn--primary" href="signup.html" data-signed-in-href="app.html" data-signed-in-text="Open the workspace">Start practising</a>
       </div>
-    </section>
-
-    <!-- Product facts -->
-    <section class="section--tight" aria-label="Wetalk practice facts">
-      <div class="container">
-        <div class="proof">
-          <div class="proof__item">
-            <div class="proof__value">7:00</div>
-            <div class="proof__label">impromptu speaking timer</div>
-          </div>
-          <div class="proof__item">
-            <div class="proof__value">45s</div>
-            <div class="proof__label">per TOEFL answer</div>
-          </div>
-          <div class="proof__item">
-            <div class="proof__value">5</div>
-            <div class="proof__label">SEE interview criteria</div>
-          </div>
-          <div class="proof__item">
-            <div class="proof__value">0</div>
-            <div class="proof__label">apps to install</div>
-          </div>
+      <div class="prompt-desk">
+        <div class="prompt-sheet">
+          <p class="sheet-label">Impromptu warm-up</p>
+          <p class="sheet-question" id="samplePrompt" aria-live="polite">When has changing your mind taken courage?</p>
+          <div class="sheet-foot"><span>Try answering aloud</span><button type="button" id="drawPrompt" hidden>Another topic <span aria-hidden="true">&rarr;</span></button></div>
         </div>
       </div>
     </section>
-
-    <!-- Modes -->
-    <section class="section" id="modes" aria-labelledby="modes-title">
-      <div class="container">
-        <div class="section__head reveal">
-
-          <h2 class="section__title" id="modes-title">Choose your practice mode</h2>
-          <p class="section__sub">Each format has its own questions, timing and scoring criteria.</p>
-        </div>
-        <div class="mode-grid">
-          <a class="mode-card reveal sky-nebula" href="app.html">
-            <span class="mode-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="9" y="2" width="6" height="11" rx="3" />
-                <path d="M5 10a7 7 0 0 0 14 0" />
-                <path d="M12 17v4M8 21h8" />
-              </svg>
-            </span>
-            <h3 class="mode-card__title">Impromptu Speech</h3>
-            <p class="mode-card__desc">Draw an NSDA-style topic from quotations, proverbs, objects and current events, then speak under a 7:00 clock. Scored on organisation, analysis, delivery and creativity.</p>
-            <div class="mode-card__meta"><span>7:00 timer</span><span>NSDA topics</span><span>4 criteria</span></div>
-            <span class="mode-card__go">Start an impromptu round
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </span>
-          </a>
-          <a class="mode-card reveal sky-galaxy" href="app.html">
-            <span class="mode-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="6" width="13" height="12" rx="2" />
-                <path d="m15 10 7-4v12l-7-4Z" />
-              </svg>
-            </span>
-            <h3 class="mode-card__title">Vericant Interview</h3>
-            <p class="mode-card__desc">Run the full admissions interview: introduction, picture task, in-depth, reflective and free speech sections, follow-up questions included, scored on the SEE rubric.</p>
-            <div class="mode-card__meta"><span>5 sections</span><span>SEE 0-6</span><span>Picture task</span></div>
-            <span class="mode-card__go">Practice the interview
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </span>
-          </a>
-          <a class="mode-card reveal sky-moon" href="app.html">
-            <span class="mode-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
-                <rect x="3" y="14" width="4" height="6" rx="2" />
-                <rect x="17" y="14" width="4" height="6" rx="2" />
-              </svg>
-            </span>
-            <h3 class="mode-card__title">TOEFL Oral Preparation</h3>
-            <p class="mode-card__desc">Four TOEFL speaking questions read aloud one at a time. Answer each within 45 seconds, then get a TOEFL-rubric score plus AI feedback on delivery, language use and topic development.</p>
-            <div class="mode-card__meta"><span>4 questions</span><span>45s each</span><span>TOEFL rubric</span></div>
-            <span class="mode-card__go">Practice TOEFL speaking
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </span>
-          </a>
-        </div>
-      </div>
+    <section class="container format-section" id="modes" aria-labelledby="modes-title">
+      <h2 id="modes-title">Practice formats</h2>
+      <ul class="format-list"><li><h3>Impromptu speech</h3><p>Draw a topic. Use the clock to plan your argument and deliver it out loud.</p><span>7 minutes</span></li>
+<li><h3>Vericant interview</h3><p>Describe a picture, answer follow-up questions and practise speaking about your own experiences.</p><span>5 sections</span></li>
+<li><h3>TOEFL speaking</h3><p>Listen to four questions. Give a focused answer to each before the timer runs out.</p><span>45 seconds per answer</span></li>
+</ul>
     </section>
-
-    <!-- Features -->
-    <section class="section" id="features" aria-labelledby="features-title">
-      <div class="container">
-        <div class="section__head reveal">
-          <p class="eyebrow">Features</p>
-          <h2 class="section__title" id="features-title">Everything one practice loop needs</h2>
-          <p class="section__sub">Three exam formats in one workspace - timed, scored and saved. No tabs, no spreadsheets, no API keys.</p>
-        </div>
-        <div class="feature-grid">
-          <article class="feature reveal">
-            <span class="feature__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                <rect x="14" y="14" width="7" height="7" rx="1.5" />
-              </svg>
-            </span>
-            <h3 class="feature__title">Three practice modes</h3>
-            <p class="feature__desc">Impromptu Speech, Vericant Interview and TOEFL Oral Preparation sit side by side with their own question banks, difficulty settings and timings.</p>
-          </article>
-          <article class="feature reveal">
-            <span class="feature__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
-                <path d="m12 6.5.9 2.1L15 9.5l-2.1.9-.9 2.1-.9-2.1L9 9.5l2.1-.9Z" />
-              </svg>
-            </span>
-            <h3 class="feature__title">AI examiner feedback included</h3>
-            <p class="feature__desc">Open a saved session and ask the AI examiner what to fix. It scores your answers against the official rubric, quotes your own words and names one clear priority.</p>
-          </article>
-          <article class="feature reveal">
-            <span class="feature__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17.5 19a4.5 4.5 0 0 0 .56-8.97A6 6 0 0 0 6.3 11.2 4 4 0 0 0 7 19Z" />
-                <path d="m9 15 2 2 4-4" />
-              </svg>
-            </span>
-            <h3 class="feature__title">Cloud-synced Previous Work</h3>
-            <p class="feature__desc">Every session lands in the Previous Work sidebar and syncs to your account, so the laptop in the library and the phone on the bus see the same history.</p>
-          </article>
-          <article class="feature reveal">
-            <span class="feature__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 10v4" />
-                <path d="M8 7v10" />
-                <path d="M12 4v16" />
-                <path d="M16 8v8" />
-                <path d="M20 11v2" />
-              </svg>
-            </span>
-            <h3 class="feature__title">Real timers, live transcript</h3>
-            <p class="feature__desc">Impromptu runs on a 7:00 clock, Vericant uses per-section prep and speaking times and TOEFL gives 45 seconds an answer. Your words are transcribed live where the browser supports it.</p>
-          </article>
-          <article class="feature reveal">
-            <span class="feature__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
-              </svg>
-            </span>
-            <h3 class="feature__title">Rubric scoring, not vibes</h3>
-            <p class="feature__desc">Each mode is scored the way its exam is scored: four impromptu criteria out of 5, the five SEE interview criteria out of 6 and the TOEFL rubric out of 5.</p>
-          </article>
-          <article class="feature reveal">
-            <span class="feature__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <path d="M3 9h18" />
-                <path d="m8 14 2 2 4-4" />
-              </svg>
-            </span>
-            <h3 class="feature__title">Nothing to install</h3>
-            <p class="feature__desc">Wetalk runs in the browser on a school laptop, a home PC or a phone. Create an account, allow the microphone for the session and start talking.</p>
-          </article>
-        </div>
+    <section class="container reading-section" id="how" aria-labelledby="how-title">
+      <div id="features"><h2 id="how-title">After the timer stops</h2>
+        <p>Open your transcript alongside your scores. Pick a passage you want to change, read the examiner’s feedback, then give the answer another try.</p>
+        <p>Your account keeps past sessions in Previous Work so you can revisit an earlier attempt.</p>
       </div>
+      <div class="field-note"><h3>Try this on your next round</h3><p>Find the sentence that best answers the question. What happens if you open with it?</p></div>
     </section>
-
-    <!-- How it works -->
-    <section class="section section--alt" id="how" aria-labelledby="how-title">
-      <div class="container">
-        <div class="section__head reveal">
-          <p class="eyebrow">How it works</p>
-          <h2 class="section__title" id="how-title">How a practice session works</h2>
-          <p class="section__sub">From creating your account to reviewing the next attempt, everything stays in the same workspace.</p>
-        </div>
-        <div class="workspace-preview">
-          <div class="mock" role="img" aria-label="Preview of the Wetalk workspace: a dark sidebar lists previous practice sessions, and an Impromptu Speech round shows a seven-minute timer, an NSDA topic, an overall score of 4.2 out of 5 and scores for organisation, analysis, delivery and creativity.">
-            <div class="mock__chrome">
-              <span class="mock__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="mock__addr">wetalk.app / practice</span>
-              <span class="mock__tag">AI examiner</span>
-            </div>
-            <div class="mock__app">
-              <div class="mock__side" aria-hidden="true">
-                <div class="mock__side-brand">
-                  <span class="mock__mark">W</span>
-                  <span class="mock__side-name"><b>Wetalk</b><small>Speech practice</small></span>
-                </div>
-                <div class="mock__new">+ New practice</div>
-                <div class="mock__side-label">Previous work</div>
-                <div class="mock__history">
-                  <div class="mock__history-item is-active">
-                    <span class="mock__history-title">Impromptu - Leadership</span>
-                    <span class="mock__history-meta">Today <em>4.2</em></span>
-                  </div>
-                  <div class="mock__history-item">
-                    <span class="mock__history-title">Vericant - Picture task</span>
-                    <span class="mock__history-meta">Yesterday <em>5.0</em></span>
-                  </div>
-                  <div class="mock__history-item">
-                    <span class="mock__history-title">TOEFL - Campus life</span>
-                    <span class="mock__history-meta">2 days ago <em>3.8</em></span>
-                  </div>
-                </div>
-                <div class="mock__side-user">
-                  <span class="mock__avatar">J</span>
-                  <span class="mock__side-name"><b>jun_lin</b><small>Cloud sync on</small></span>
-                </div>
-              </div>
-              <div class="mock__main" aria-hidden="true">
-                <div class="mock__head">
-                  <div>
-                    <div class="mock__hello">Impromptu Speech</div>
-                    <div class="mock__sub">NSDA topic - &ldquo;What makes a good leader?&rdquo;</div>
-                  </div>
-                  <div class="mock__timer">07:00</div>
-                </div>
-                <div class="mock__panels">
-                  <div class="mock__card">
-                    <div class="mock__label">Round</div>
-                    <div class="mock__value">Speaking out loud</div>
-                    <div class="mock__track"><span class="mock__fill" style="width:72%"></span></div>
-                    <div class="mock__meta">7:00 clock - 4 criteria scored</div>
-                  </div>
-                  <div class="mock__score">
-                    <svg class="mock__ring" viewBox="0 0 80 80" aria-hidden="true">
-                      <circle class="mock__ring-track" cx="40" cy="40" r="34" fill="none" stroke-width="7" />
-                      <circle class="mock__ring-fill" cx="40" cy="40" r="34" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="179 214" transform="rotate(-90 40 40)" />
-                    </svg>
-                    <span class="mock__score-num">4.2</span>
-                    <span class="mock__score-cap">Overall / 5</span>
-                  </div>
-                </div>
-                <div class="mock__criteria">
-                  <div class="mock__criterion"><b>Organisation</b><span class="mock__track"><span class="mock__fill" style="width:90%"></span></span><em>4.5</em></div>
-                  <div class="mock__criterion"><b>Analysis</b><span class="mock__track"><span class="mock__fill" style="width:80%"></span></span><em>4.0</em></div>
-                  <div class="mock__criterion"><b>Delivery</b><span class="mock__track"><span class="mock__fill" style="width:76%"></span></span><em>3.8</em></div>
-                  <div class="mock__criterion"><b>Creativity</b><span class="mock__track"><span class="mock__fill" style="width:84%"></span></span><em>4.2</em></div>
-                </div>
-                <div class="mock__actions">
-                  <span class="mock__btn mock__btn--primary">Begin practice &rarr;</span>
-                  <span class="mock__btn">New topic</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="how-grid">
-          <article class="how-step reveal">
-            <span class="how-step__num">01</span>
-            <h3 class="how-step__title">Create your account</h3>
-            <p class="how-step__desc">Sign up with email and password or continue with GitHub. AI examiner feedback and cloud history are there from your very first session.</p>
-            <ul class="how-step__list">
-              <li>Email/password or GitHub sign-in</li>
-              <li>No install, no extension, no API key</li>
-            </ul>
-          </article>
-          <article class="how-step reveal">
-            <span class="how-step__num">02</span>
-            <h3 class="how-step__title">Pick a mode and speak</h3>
-            <p class="how-step__desc">Choose Impromptu Speech, Vericant Interview or TOEFL Oral Preparation. Draw a topic or question set, hit start, and answer out loud under the timer.</p>
-            <ul class="how-step__list">
-              <li>NSDA-style impromptu topics</li>
-              <li>Five Vericant sections, picture task included</li>
-              <li>Four TOEFL questions, 45 seconds each</li>
-            </ul>
-          </article>
-          <article class="how-step reveal">
-            <span class="how-step__num">03</span>
-            <h3 class="how-step__title">Get scores and come back</h3>
-            <p class="how-step__desc">When the clock stops, your answer is scored on the rubric and the AI examiner is ready with specific fixes. The session is saved to Previous Work, so the next attempt starts from what you learned.</p>
-            <ul class="how-step__list">
-              <li>Rubric scores plus AI examiner notes</li>
-              <li>Rule-based coaching tips when AI is unavailable</li>
-              <li>Reopen any saved session to review</li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
-
-
-
-    <!-- FAQ -->
-    <section class="section section--alt" id="faq" aria-labelledby="faq-title">
-      <div class="container">
-        <div class="section__head reveal">
-          <p class="eyebrow">Questions</p>
-          <h2 class="section__title" id="faq-title">Frequently asked questions</h2>
-          <p class="section__sub">The short version: free, in the browser, scored on the real rubrics.</p>
-        </div>
-        <div class="faq-grid">
-          <article class="faq-item reveal">
-            <h3 class="faq-item__q">Is Wetalk free?</h3>
-            <p class="faq-item__a">Yes. Create an account with email or GitHub and every practice mode is free, including AI examiner feedback (with a daily allowance) and cloud-saved history. There is nothing to install and no API key to configure.</p>
-          </article>
-          <article class="faq-item reveal">
-            <h3 class="faq-item__q">How can I practice TOEFL speaking online?</h3>
-            <p class="faq-item__a">Open the TOEFL Oral Preparation mode: four official-style speaking questions are read aloud one at a time, you answer each within 45 seconds, and your answers are scored on the TOEFL rubric for delivery, language use and topic development, with AI feedback on what to fix.</p>
-          </article>
-          <article class="faq-item reveal">
-            <h3 class="faq-item__q">What is the Vericant interview and how do I prepare for it?</h3>
-            <p class="faq-item__a">The Vericant interview is a recorded spoken-English interview used in K-12 school admissions, with five sections: introduction, picture task, in-depth questions, reflective questions and free speech. Wetalk simulates the full flow with per-section timers and follow-up questions, then scores you on the SEE rubric out of 6.</p>
-          </article>
-          <article class="faq-item reveal">
-            <h3 class="faq-item__q">How do I practice impromptu speaking?</h3>
-            <p class="faq-item__a">Draw an NSDA-style topic in Impromptu Speech mode, then prepare and speak under the 7:00 clock with a 30-second grace period. Each round is scored on organisation, analysis, delivery and creativity, and saved so you can track progress over time.</p>
-          </article>
-          <article class="faq-item reveal">
-            <h3 class="faq-item__q">Does Wetalk work on a phone or school laptop?</h3>
-            <p class="faq-item__a">Yes. Wetalk runs entirely in the browser - no app, extension or install. Sign in, allow microphone access for the session, and start talking. Your history syncs across devices through your account.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Final call to action -->
-    <section class="section--tight" aria-labelledby="cta-title">
-      <div class="container">
-        <div class="cta-band reveal">
-          <h2 class="cta-band__title" id="cta-title">Your next answer doesn't have to be a surprise</h2>
-          <p class="cta-band__sub">Create an account, open the workspace and pick a mode. Ten minutes from now you'll have a score and a short list of things to fix.</p>
-          <div class="cta-band__actions">
-            <a class="btn btn--primary btn--lg" href="signup.html" data-signed-in-href="app.html" data-signed-in-text="Open the app">Get started free</a>
-            <a class="btn btn--secondary btn--lg" id="ctaOpenApp" href="app.html">Open the app</a>
-          </div>
-          <p class="cta-band__note">Free to start. Email/password or GitHub. No installs, no API key.</p>
-        </div>
-      </div>
+    <section class="container reading-section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2><div class="question-list"><details><summary>Is Wetalk free?</summary><p>Yes. A free account includes all three practice formats, saved sessions and a daily allowance of AI feedback.</p></details>
+<details><summary>Can I practise on my phone?</summary><p>Yes. Open Wetalk in a browser on your phone or laptop. When your browser supports dictation, allow microphone access to see your words appear as you speak.</p></details>
+<details><summary>Where can I find an earlier answer?</summary><p>Sign in and open Previous Work. Choose a session to read the topic, your transcript, scores and feedback together.</p></details>
+</div>
     </section>
   </main>
-
-  <footer class="site-foot">
-    <div class="container">
-      <div class="site-foot__grid">
-        <div class="site-foot__brand">
-          <a class="brand" href="index.html" aria-label="Wetalk home">
-            <span class="brand__mark" aria-hidden="true">W</span>
-            <span class="brand__name">Wetalk</span>
-          </a>
-          <p class="site-foot__tagline">A browser-based practice workspace for spoken English: impromptu speeches, admissions interviews and TOEFL answers, scored and saved.</p>
-        </div>
-        <div class="site-foot__col">
-          <h2 class="site-foot__title">Product</h2>
-          <div class="site-foot__links">
-            <a href="#features">Features</a>
-            <a href="#how">How it works</a>
-            <a href="#modes">Modes</a>
-          </div>
-        </div>
-        <div class="site-foot__col">
-          <h2 class="site-foot__title">Get started</h2>
-          <div class="site-foot__links">
-            <a href="signup.html" data-signed-in-href="app.html" data-signed-in-text="Open the app">Create an account</a>
-            <a href="signin.html" id="footSignIn">Sign in</a>
-            <a href="app.html" id="footOpenApp">Open the app</a>
-          </div>
-        </div>
-      </div>
-      <div class="site-foot__bottom">
-        <p>Wetalk - built for students. No ads, no cross-site trackers. Visitor counts are cookieless and anonymous.</p>
-        <p>AI examiner feedback and history sync are included with your account.</p>
-      </div>
-    </div>
-  </footer>
-
+  <footer class="site-foot"><div class="container foot-line"><strong>Wetalk</strong><a href="privacy.html">Privacy</a><a href="signin.html" id="footSignIn">Sign in</a></div></footer>
+  <script src="js/warmup.js"></script>
   <script src="js/config.js"></script>
   <script src="js/vendor/supabase.js"></script>
   <script src="js/auth.js"></script>
@@ -514,10 +168,6 @@
       if (navSignIn && navSignIn.parentNode) navSignIn.parentNode.removeChild(navSignIn);
       var footSignIn = document.getElementById("footSignIn");
       if (footSignIn && footSignIn.parentNode) footSignIn.parentNode.removeChild(footSignIn);
-      var ctaOpenApp = document.getElementById("ctaOpenApp");
-      if (ctaOpenApp && ctaOpenApp.parentNode) ctaOpenApp.parentNode.removeChild(ctaOpenApp);
-      var footOpenApp = document.getElementById("footOpenApp");
-      if (footOpenApp && footOpenApp.parentNode) footOpenApp.parentNode.removeChild(footOpenApp);
     })();
   </script>
   <!-- Analytics: GoatCounter (free, cookieless, no personal data).

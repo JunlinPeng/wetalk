@@ -31,7 +31,7 @@
       .sidebar__new::before{content:"+";font-size:22px;}
     }
   </style>
-  <link rel="stylesheet" href="css/astronomy.css?v=e749742a7ba4" />
+  <link rel="stylesheet" href="css/astronomy.css?v=fdc4354a81c6" />
 </head>
 <body>
   <div class="app">
@@ -73,26 +73,26 @@
       <!-- ---------- HOME ---------- -->
       <section class="view" id="view-home">
         <header class="home__header">
-          <h1>Welcome to Wetalk</h1>
-          <p class="home__sub">Choose a practice mode to begin.</p>
+          <h1>Your practice desk</h1>
+          <p class="home__sub">Choose a format for this session.</p>
         </header>
         <div class="mode-grid">
           <button class="mode-card sky-nebula" data-mode="impromptu">
             <span class="mode-card__icon">🎤</span>
             <h2>Impromptu Speech</h2>
-            <p>Draw a surprise topic, prepare and speak under the timer, then get scored on organization, analysis, delivery and creativity.</p>
+            <p>Draw a topic and use seven minutes to prepare and speak.</p>
             <span class="mode-card__go">Start &rarr;</span>
           </button>
           <button class="mode-card sky-galaxy" data-mode="interview">
             <span class="mode-card__icon">🎥</span>
             <h2>Vericant Interview</h2>
-            <p>Simulate the real Vericant admissions interview: 5 sections including a picture task, scored on the SEE rubric (0–6).</p>
+            <p>Work through five interview sections, including a picture task and follow-up questions.</p>
             <span class="mode-card__go">Start &rarr;</span>
           </button>
           <button class="mode-card sky-moon" data-mode="toefl">
             <span class="mode-card__icon">🗣️</span>
             <h2>TOEFL Oral Preparation</h2>
-            <p>Four TOEFL questions read aloud one at a time. Answer in 45 seconds each, then get a TOEFL-rubric score and AI feedback.</p>
+            <p>Listen to four questions and give a 45-second answer to each.</p>
             <span class="mode-card__go">Start &rarr;</span>
           </button>
         </div>
@@ -136,7 +136,7 @@
             <div class="topic-text" id="topicText">Your topic will appear here</div>
           </div>
           <div class="topic-actions">
-            <button class="btn btn--primary btn--spin" id="btnSpin">🎰 Generate Topic</button>
+            <button class="btn btn--primary btn--spin" id="btnSpin">Draw a topic</button>
           </div>
         </div>
         <div class="topic-meta" id="topicMeta"></div>
@@ -158,7 +158,7 @@
             <div class="topic-text" id="interviewText">Your 5-section interview will appear here</div>
           </div>
           <div class="topic-actions">
-            <button class="btn btn--primary btn--spin" id="btnInterviewSpin">🎰 Generate Interview</button>
+            <button class="btn btn--primary btn--spin" id="btnInterviewSpin">Generate interview</button>
           </div>
         </div>
         <div class="framework" id="interviewFramework" hidden></div>
@@ -180,7 +180,7 @@
             <div class="topic-text" id="toeflText">Your TOEFL interview set will appear here</div>
           </div>
           <div class="topic-actions">
-            <button class="btn btn--primary btn--spin" id="btnToeflSpin">🎰 Generate Question Set</button>
+            <button class="btn btn--primary btn--spin" id="btnToeflSpin">Generate questions</button>
           </div>
         </div>
         <div class="practice-actions" id="toeflActions" hidden>
