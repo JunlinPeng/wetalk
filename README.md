@@ -11,6 +11,8 @@ cloud-synced 'Previous Work' sidebar on the left.
 The site shares a deep-space theme across its landing page, account screens
 and practice tools. The astronomical artwork is bundled locally in WebP format.
 
+Visitors can draw a sample impromptu topic on the homepage before signing in.
+
 ## Practice modes
 
 - **Impromptu Speech** - draw an NSDA-style topic (12 languages, difficulty and
