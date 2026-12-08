@@ -330,7 +330,8 @@
 
     btn.disabled = true;
     rollingButton = btn;
-    var count = 0, interval = 55, maxRolls = 16;
+    var count = 0, interval = 55;
+    var maxRolls = global.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 16;
     (function roll() {
       var item = pool[Math.floor(Math.random() * pool.length)];
       textEl.textContent = (mode === "toefl") ? (item.topic || "") : promptTextFor(mode, item);

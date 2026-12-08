@@ -7,15 +7,15 @@
   <meta name="theme-color" content="#080b16" />
   <title>Schedule — Wetalk</title>
   <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/astronomy.css?v=b0443b23eb19" />
+  <link rel="stylesheet" href="css/astronomy.css?v=44105e1da329" />
 </head>
 <body>
   <div class="shell">
     <header class="shell__bar">
-      <div class="brand">
+      <a class="brand" href="app.html" aria-label="Practice workspace">
         <span class="brand__mark">W</span>
         <span class="brand__name">Wetalk</span>
-      </div>
+      </a>
       <div class="shell__user">
         <button class="btn btn--ghost" onclick="location.href='script.html'">← Back</button>
         <button class="btn btn--primary" id="pptBtn" style="width:auto;padding:9px 16px">Generate PowerPoint</button>
@@ -66,11 +66,11 @@
   </div>
 
   <!-- PPT modal -->
-  <div class="ppt-modal" id="pptModal" style="display:none">
+  <dialog class="ppt-modal" id="pptModal" aria-labelledby="pptTitle">
     <div class="ppt-modal__card">
       <div class="ppt-modal__head">
         <h2 id="pptTitle" style="margin:0">PowerPoint outline</h2>
-        <button class="btn btn--ghost" id="pptClose">✕</button>
+        <button class="btn btn--ghost" id="pptClose" autofocus aria-label="Close outline">✕</button>
       </div>
       <p class="tagline" id="pptStatus" style="text-align:left;margin:6px 0 16px">Generating…</p>
       <div id="pptBody" class="ppt-body"></div>
@@ -79,7 +79,7 @@
         <button class="btn btn--primary" id="pptExport">Export PowerPoint (.pptx)</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <script src="js/config.js"></script>
   <script src="js/vendor/supabase.js"></script>
@@ -229,10 +229,8 @@
     }
 
     // ---------- PowerPoint ----------
-    var pptOpen = false;
     function openPPT() {
-      pptOpen = true;
-      document.getElementById("pptModal").style.display = "";
+      document.getElementById("pptModal").showModal();
       document.getElementById("pptBody").innerHTML = "";
       document.getElementById("pptStatus").textContent = "Generating…";
       if (!speech.trim()) {
@@ -322,8 +320,7 @@
     }
 
     function closePPT() {
-      pptOpen = false;
-      document.getElementById("pptModal").style.display = "none";
+      document.getElementById("pptModal").close();
     }
 
     document.getElementById("pptBtn").onclick = openPPT;

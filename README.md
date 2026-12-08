@@ -9,7 +9,8 @@ cloud-synced 'Previous Work' sidebar on the left.
 **Live site:** <https://junlinpeng.github.io/wetalk/>
 
 The site shares a deep-space theme across its landing page, account screens
-and practice tools. The astronomical artwork is bundled locally in WebP format.
+and practice tools, including the speech planner and saved work. All pages use
+Times New Roman and support reduced motion and increased contrast. The astronomical artwork is bundled locally in WebP format.
 
 Visitors can draw a sample impromptu topic on the homepage before signing in.
 

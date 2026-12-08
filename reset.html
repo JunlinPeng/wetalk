@@ -7,20 +7,20 @@
   <meta name="theme-color" content="#080b16" />
   <title>Reset Password - Wetalk</title>
   <link rel="stylesheet" href="css/light.css" />
-  <link rel="stylesheet" href="css/astronomy.css?v=b0443b23eb19" />
+  <link rel="stylesheet" href="css/astronomy.css?v=44105e1da329" />
 </head>
-<body>
+<body class="account-page">
   <main class="page">
     <div class="card card--wide">
       <div class="wordmark">
-        <div class="brand">
+        <a class="brand" href="index.html" aria-label="Wetalk home">
           <span class="brand__mark">W</span>
           <span class="brand__name">Wetalk</span>
-        </div>
+        </a>
       </div>
 
       <div id="resetView">
-        <h1 class="step-heading" style="text-align:center">Reset your password</h1>
+        <h1 class="step-heading">Reset your password</h1>
         <p class="tagline">Enter the email you signed up with and we'll send you a reset link.</p>
 
         <form id="resetForm" novalidate>
@@ -38,7 +38,7 @@
       </div>
 
       <div id="successView" style="display:none">
-        <h2 class="step-heading" style="text-align:center">Check your inbox</h2>
+        <h2 class="step-heading">Check your inbox</h2>
         <p class="tagline">If an account exists for <b id="successEmail">your email</b>, a reset link is on its way. Open it to choose a new password.</p>
         <p class="hint" style="text-align:center">The link can take a minute to arrive. Check your spam folder if you don't see it.</p>
         <div class="btn-row" style="margin-top:24px">

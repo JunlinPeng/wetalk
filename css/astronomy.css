@@ -297,6 +297,136 @@ body:has(.page > .card) {
 .modal:modal { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; margin: 0; background: transparent; color: var(--text); }
 .modal::backdrop { background: #030510bd; }
 .modal__card { max-height: 100%; overflow: auto; }
+/* Account and recovery pages share a quiet form surface and a branded masthead. */
+.account-page .card {
+  overflow: hidden;
+  padding: 0 clamp(1.25rem, 4vw, 2.5rem) 2rem;
+}
+.account-page .wordmark {
+  justify-content: start;
+  padding: 2rem clamp(1.25rem, 4vw, 2.5rem);
+  margin: 0 calc(-1 * clamp(1.25rem, 4vw, 2.5rem)) 1.75rem;
+  background: linear-gradient(90deg, #080b16eb, #080b162a), var(--rings) 65% 48% / cover;
+  border-bottom: 1px solid var(--border);
+}
+.account-page .brand, .shell__bar .brand { text-decoration: none; color: var(--heading); }
+.account-page .step-heading, .entry-card .step-heading, .home__heading h1,
+.notfound__title, .legal h1, .app .view__header h1 {
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3.5vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.account-page .tagline { text-align: start; margin: .6rem 0 1.5rem; }
+.field label, .choice-label { color: var(--heading); font-size: 1rem; }
+.input, .transcript__manual { font-size: 1rem; line-height: 1.5; }
+.account-page .input, .shell .input {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.account-page .input:focus, .shell .input:focus {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+.input.input--error { border-color: var(--danger); }
+.hint--error, .shell .hint--error { color: var(--danger); }
+.account-page .btn, .shell .btn, .notfound .btn { min-height: 2.75rem; border-radius: var(--radius-sm); }
+.btn--oauth { background: var(--surface-2); color: var(--heading); border-color: var(--border-strong); }
+.btn--oauth:hover:not(:disabled) { background: var(--accent-tint); color: var(--heading); }
+
+/* The planner keeps the current task in one column; related controls share a surface. */
+.shell {
+  --bd: var(--border-strong);
+  --bd-soft: var(--border);
+  --text-muted: var(--muted);
+  --tx-faint: var(--muted-strong);
+  --sf: var(--surface);
+  --r2: var(--radius-sm);
+  --r3: var(--radius);
+}
+.shell .page { align-items: flex-start; }
+.shell .entry-card, .impromptu__stage > .results-card {
+  width: 100%;
+  max-width: 46rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  margin-block: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+.entry-card > .tagline, .entry-card section > .tagline { line-height: 1.55; color: var(--muted-strong); }
+.shell :is(.api-panel, .output-area, .day-card, .work-card, .choice-option, .checkin-list, .round-topic, .topic-card, .config-summary, .ppt__slide) {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+.shell .choice-option.is-active { background: var(--accent-tint); border-color: var(--accent); box-shadow: inset .2rem 0 var(--accent); }
+.shell :is(.choice-option, .topic-card, .work-card):hover { border-color: var(--accent); }
+.shell :is(.work-card__title, .day-card__focus, .round-topic, .topic-card__text) { overflow-wrap: anywhere; }
+.shell .work-card__info {
+  align-self: stretch; padding: .625rem .25rem; border: 0; background: transparent;
+  text-align: start; font: inherit; color: var(--text); cursor: pointer;
+}
+.work-card__info span { display: block; }
+.work-card__del, .password-toggle, .shell #pptClose { min-width: 2.75rem; min-height: 2.75rem; }
+.shell .checkin-list { gap: 0; padding-inline: 1.125rem; }
+.shell .checkin-item { background: transparent; border: 0; padding: 1rem 0; border-radius: 0; }
+.shell .checkin-item + .checkin-item { border-top: 1px solid var(--border); }
+.shell :is(.day-card__num, .topic-card__cat, .checkin-item__icon) { color: var(--accent); background: var(--accent-tint); }
+.shell .day-card__head { flex-wrap: wrap; }
+.shell .timer-display, .app .timer__time { font-size: clamp(3.5rem, 8vw, 5.75rem); font-weight: 400; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.ppt-modal:not([open]) { display: none; }
+.ppt-modal:modal { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; color: var(--text); background: transparent; }
+.ppt-modal::backdrop { background: #030510c9; }
+.ppt-modal__card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2.25rem); }
+
+/* Shared reading rhythm for prompts, transcripts, feedback and saved sessions. */
+.view__header { margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+.app .view__header .practice__prompt { font-size: clamp(1.5rem, 2.5vw, 2.2rem); line-height: 1.18; }
+.topic-window, .timer-box { background: linear-gradient(155deg, var(--surface), var(--surface-2)); }
+.topic-window { min-height: 11rem; padding: clamp(1.25rem, 3vw, 2.75rem); }
+.topic-text { font-weight: 400; font-size: clamp(1.5rem, 2.6vw, 2.3rem); line-height: 1.25; }
+.topic-text--list, .stage-preview__text, .framework__body, .transcript__box, .qcard__transcript, .tip {
+  font-size: 1rem; line-height: 1.55;
+}
+.qcard, .history-meta-card, .ai-overall, .app .transcript {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.history-item.is-active, .dropdown__option.is-selected { background: var(--accent-tint); color: var(--accent); }
+.dropdown__option, .sidebar__foot-btn { min-height: 2.75rem; }
+#view-results .overall { padding: 1.75rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); }
+
+/* Public information pages use a narrower reading measure and the same navigation. */
+.legal {
+  max-width: 46rem; margin: clamp(1rem, 3vw, 3rem) auto;
+  padding: clamp(1.25rem, 4vw, 3.5rem); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.legal h2 { margin: 2rem 0 .65rem; padding-top: 1.25rem; border-top: 1px solid var(--border); font-size: 1.375rem; }
+.legal p, .legal li { line-height: 1.65; }
+.legal ul { padding-inline-start: 1.5rem; }
+.legal .updated { margin: .5rem 0 1.5rem; color: var(--muted); }
+.notfound > div {
+  width: min(100%, 38rem); padding: clamp(1.25rem, 5vw, 3.75rem);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: linear-gradient(#0e1425db, #0e1425f5), var(--moon) center / cover;
+}
+.notfound__code { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 400; }
+.notfound__text { margin-top: 1rem; line-height: 1.55; }
+@media (max-width: 46rem) {
+  .legal { margin-inline: .75rem; }
+  .shell__bar { gap: .5rem; }
+  .shell__user { flex-wrap: wrap; }
+  .stage-preview { flex-wrap: wrap; }
+  .stage-preview__text { min-width: min(100%, 12rem); }
+  .app .controls { flex-wrap: wrap; }
+  .app .dropdown__trigger { min-width: 0; width: 100%; }
+  .app .dropdown__menu { min-width: 100%; max-width: calc(100vw - 2rem); }
+}
 @supports (backdrop-filter: blur(1px)) {
   .site-nav, .site-nav.is-scrolled, .shell__bar, .shell__bar.is-scrolled {
     background: #101322c9;
@@ -304,7 +434,7 @@ body:has(.page > .card) {
   }
   .prompt-sheet { background: #1b2033be; backdrop-filter: blur(1.25rem); }
 }
-:is(.btn, .sidebar__new, .mode-card, .mobile-menu-btn, .sheet-foot button, .dropdown__trigger):active:not(:disabled) {
+:is(button, .btn, summary, .brand, .nav-link):active:not(:disabled) {
   opacity: .82;
 }
 @media (prefers-reduced-motion: no-preference) {
