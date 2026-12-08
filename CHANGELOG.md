@@ -4,6 +4,8 @@
 
 ### Changed
 
+- All pages follow the device’s light or dark appearance, including form controls and browser theme colors.
+
 - Extended the shared interface to account recovery, privacy, the error page, the speech planner, timed practice, feedback and saved work.
 
 - Updated the warm-up, practice cards and navigation with clearer typography, tactile press feedback and support for reduced motion and transparency. Practice settings now support keyboard dismissal and return focus to the opener.
