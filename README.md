@@ -11,7 +11,7 @@ cloud-synced 'Previous Work' sidebar on the left.
 Wetalk follows your device’s appearance setting across the website. Light mode uses
 Paper & Pine and dark mode uses Midnight & Mint. An open practice session updates
 as soon as the setting changes. All pages use
-Times New Roman and support reduced motion and increased contrast. The astronomical artwork is bundled locally in WebP format.
+Times New Roman and support reduced motion and increased contrast.
 
 Visitors can draw a sample impromptu topic on the homepage before signing in.
 

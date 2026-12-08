@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Replaced decorative space photography with palette-matched surfaces on the homepage, account screens, practice desk and error page.
+
 - All pages follow the device’s light or dark appearance, including form controls and browser theme colors.
 
 - Extended the shared interface to account recovery, privacy, the error page, the speech planner, timed practice, feedback and saved work.
