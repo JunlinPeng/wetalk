@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Extended the shared interface to account recovery, privacy, the error page, the speech planner, timed practice, feedback and saved work.
+
 - Updated the warm-up, practice cards and navigation with clearer typography, tactile press feedback and support for reduced motion and transparency. Practice settings now support keyboard dismissal and return focus to the opener.
 
 - Added a warm-up topic draw to the homepage and condensed the practice format guide.
