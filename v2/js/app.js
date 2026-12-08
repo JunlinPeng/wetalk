@@ -1416,9 +1416,11 @@
         status.textContent = "AI feedback is unavailable right now - the rule-based coaching tips still work.";
       }
     }
-    $("settingsModal").hidden = false;
+    var dialog = $("settingsModal");
+    dialog.hidden = false;
+    dialog.showModal();
   }
-  function closeSettings() { $("settingsModal").hidden = true; }
+  function closeSettings() { $("settingsModal").close(); }
 
   function requestAiFeedback(result) {
     if (!result || !result.questions || !result.questions.length || result.aiOverall) return;
@@ -1663,6 +1665,9 @@
     $("btnReplay").addEventListener("click", replayQuestion);
 
     $("btnSettings").addEventListener("click", openSettings);
+    $("settingsModal").addEventListener("close", function () {
+      if (!this.open) this.hidden = true;
+    });
     $("btnSettingsSave").addEventListener("click", closeSettings);
     $("settingsModal").addEventListener("click", function (e) {
       if (e.target === $("settingsModal")) closeSettings();

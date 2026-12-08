@@ -31,7 +31,7 @@
       .sidebar__new::before{content:"+";font-size:22px;}
     }
   </style>
-  <link rel="stylesheet" href="css/astronomy.css?v=fdc4354a81c6" />
+  <link rel="stylesheet" href="css/astronomy.css?v=b0443b23eb19" />
 </head>
 <body>
   <div class="app">
@@ -45,7 +45,7 @@
         </div>
       </div>
 
-      <button class="mobile-menu-btn" id="v2MobileMenu" type="button" aria-label="Open menu" title="Menu">&#9776;</button>
+      <button class="mobile-menu-btn" id="v2MobileMenu" type="button" aria-label="Open settings" title="Settings" aria-haspopup="dialog">&#9881;</button>
       <button class="sidebar__new" id="btnNewWork">+ New Practice</button>
 
       <div class="sidebar__section-title">Previous Work</div>
@@ -272,9 +272,9 @@
   </div>
 
   <!-- ===================== SETTINGS MODAL ===================== -->
-  <div class="modal" id="settingsModal" hidden>
+  <dialog class="modal" id="settingsModal" aria-labelledby="settingsTitle" hidden>
     <div class="modal__card">
-      <h2 class="modal__title">Settings</h2>
+      <h2 class="modal__title" id="settingsTitle">Settings</h2>
       <p class="modal__hint" id="aiStatus" style="margin-bottom:10px">
         AI feedback status is loading...
       </p>
@@ -284,10 +284,10 @@
       </p>
       <div class="modal__actions">
         <button class="btn btn--ghost" id="btnSignOutModal" type="button">Sign out</button>
-        <button class="btn btn--primary" id="btnSettingsSave">Done</button>
+        <button class="btn btn--primary" id="btnSettingsSave" autofocus>Done</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <script src="js/config.js"></script>
   <script src="js/vendor/supabase.js"></script>
@@ -302,7 +302,7 @@
   <script src="v2/js/topics.js?v=7"></script>
   <script src="v2/js/v2-ai.js?v=1"></script>
   <script src="v2/js/v2-cloud.js?v=2"></script>
-  <script src="v2/js/app.js?v=10"></script>
+  <script src="v2/js/app.js?v=11"></script>
   <script>
     (function () {
       "use strict";
