@@ -504,8 +504,7 @@
     $("btnStartSpeaking").hidden = true;
     $("btnFinish").hidden = true;
     $("timerPhase").textContent = "Ready";
-    $("timerTime").textContent = fmt(session.remaining);
-    $("timerTime").classList.remove("is-warning", "is-critical");
+    renderTimer();
     $("timerHint").textContent = "Press “Start Prep” to begin.";
   }
 
@@ -605,10 +604,10 @@
       startTicker();
     }
     session.speakStart = Date.now();
-    renderTimer();
     $("btnStartSpeaking").hidden = true;
     $("timerPhase").textContent = "Speaking";
     $("timerHint").textContent = "Speak now.";
+    renderTimer();
     startRecognition();
   }
 
@@ -636,8 +635,7 @@
     $("btnReplay").hidden = false;
     $("recDot").hidden = true;
     $("timerPhase").textContent = "Listening";
-    $("timerTime").textContent = fmt(session.speakSec);
-    $("timerTime").classList.remove("is-warning", "is-critical");
+    renderTimer();
     $("timerHint").textContent = "The question is being read aloud — the text stays hidden.";
     $("transcriptStatus").textContent = "waiting";
     $("transcriptStatus").classList.remove("is-listening");
@@ -693,10 +691,7 @@
     session.remaining -= dt;
 
     if (session.combined) {
-      if (session.remaining <= 0) {
-        if (session.phase === "speaking") $("timerPhase").textContent = "Grace";
-        if (session.remaining <= -session.grace) { completeQuestion(); return; }
-      }
+      if (session.remaining <= -session.grace) { completeQuestion(); return; }
     } else {
       if (session.phase === "prep" && session.remaining <= 0) {
         session.remaining = 0;
@@ -715,10 +710,27 @@
 
   function renderTimer() {
     var t = $("timerTime");
-    t.textContent = fmt(session.remaining);
-    t.classList.remove("is-warning", "is-critical");
-    if (session.remaining <= 10) t.classList.add("is-critical");
-    else if (session.remaining <= 30) t.classList.add("is-warning");
+    var speakingClock = session.phase === "speaking" || session.phase === "listening";
+    var duration = session.combined ? session.total : (speakingClock ? session.speakSec : session.prepSec);
+    var remaining = session.remaining;
+    if (session.combined && remaining <= 0 && session.grace > 0) {
+      duration = session.grace;
+      remaining += duration;
+      if ($("timerPhase").textContent !== "Grace") {
+        $("timerPhase").textContent = "Grace";
+        $("timerHint").textContent = "Finish your answer before the grace period ends.";
+      }
+    }
+    var seconds = Math.max(0, Math.ceil(remaining));
+    var label = fmt(seconds);
+    if (t.textContent !== label) t.textContent = label;
+    var remainingFraction = duration ? Math.min(1, seconds / duration) : 0;
+    var arc = $("timerArc");
+    arc.style.strokeDashoffset = String(100 * (1 - remainingFraction));
+    arc.classList.toggle("is-running", session.running);
+    var timed = session.phase !== "idle" && session.phase !== "listening";
+    t.classList.toggle("is-critical", timed && seconds <= 10);
+    t.classList.toggle("is-warning", timed && seconds > 10 && seconds <= 30);
   }
 
   function completeQuestion() {
@@ -756,8 +768,7 @@
         $("btnStartSpeaking").hidden = true;
         $("btnFinish").hidden = true;
         $("timerPhase").textContent = "Ready";
-        $("timerTime").textContent = fmt(session.remaining);
-        $("timerTime").classList.remove("is-warning", "is-critical");
+        renderTimer();
         $("timerHint").textContent = "Press “Start Prep” to begin.";
         return;
       }

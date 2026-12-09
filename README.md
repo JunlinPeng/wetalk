@@ -13,7 +13,9 @@ Paper & Pine and dark mode uses Midnight & Mint. An open practice session update
 as soon as the setting changes. All pages use
 Times New Roman and support reduced motion and increased contrast.
 
-Visitors can draw a sample impromptu topic on the homepage before signing in.
+Visitors can draw five warm-up cards on the homepage before signing in. During
+practice, the ring around the countdown shows how much time remains. Both
+interactions follow the device’s reduced-motion setting.
 
 ## Practice modes
 

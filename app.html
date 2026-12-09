@@ -33,7 +33,7 @@
       .sidebar__new::before{content:"+";font-size:22px;}
     }
   </style>
-  <link rel="stylesheet" href="css/astronomy.css?v=4c1c936e7611" />
+  <link rel="stylesheet" href="css/astronomy.css?v=745405240776" />
 </head>
 <body>
   <div class="app">
@@ -199,9 +199,17 @@
         <div class="practice__images" id="practiceImages" hidden></div>
 
         <div class="timer-box">
-          <div class="timer__phase" id="timerPhase">Ready</div>
-          <span class="rec-dot" id="recDot" hidden></span>
-          <div class="timer__time" id="timerTime">7:00</div>
+          <div class="timer-dial">
+            <svg class="timer-dial__ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+              <circle class="timer-dial__track" cx="50" cy="50" r="47" />
+              <circle id="timerArc" cx="50" cy="50" r="47" pathLength="100" />
+            </svg>
+            <div class="timer-dial__label">
+              <span class="rec-dot" id="recDot" hidden></span>
+              <span class="timer__phase" id="timerPhase">Ready</span>
+            </div>
+            <div class="timer__time" id="timerTime">7:00</div>
+          </div>
           <div class="timer__hint" id="timerHint">Press &ldquo;Start Prep&rdquo; to begin.</div>
         </div>
 
@@ -301,7 +309,7 @@
   <script src="v2/js/topics.js?v=7"></script>
   <script src="v2/js/v2-ai.js?v=1"></script>
   <script src="v2/js/v2-cloud.js?v=2"></script>
-  <script src="v2/js/app.js?v=12"></script>
+  <script src="v2/js/app.js?v=13"></script>
   <script>
     (function () {
       "use strict";
