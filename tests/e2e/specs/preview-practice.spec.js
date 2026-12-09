@@ -91,6 +91,7 @@ module.exports = {
           assert.equal(await page.locator("#btnSpin").isEnabled(), true, "leaving cancels the topic roll");
         }
         await page.click('[data-mode="' + mode + '"]');
+        await page.getByRole("button", { name: "Switch to free practice" }).click();
         const begin = "#btn" + prefix + "Begin";
         assert.equal(await page.isVisible(begin), false, "Begin visible before generating a prompt");
         await page.click("#btn" + prefix + "Spin");

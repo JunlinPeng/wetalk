@@ -532,3 +532,29 @@ button { font-family: var(--font); cursor: pointer; }
   .history-item { justify-content: center; }
   .timer__time { font-size: 60px; }
 }
+
+/* Daily assignments share the practice workspace's colour and type settings. */
+.daily-panel {
+  margin: 0 0 24px;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.daily-panel h2 { font-size: 1.45rem; margin: .2em 0 .45em; }
+.daily-panel h3 { font-size: 1.15rem; margin: .8em 0 .35em; }
+.daily-panel p { max-width: 72ch; margin: .45em 0; line-height: 1.45; }
+.daily-panel blockquote { margin: .7em 0; padding-inline-start: 1em; border-inline-start: 2px solid var(--border-strong); }
+.daily-panel .daily-label { color: var(--muted); font-size: .92rem; }
+.practice__prompt + .daily-label { margin-top: .65em; line-height: 1.45; color: var(--muted); }
+.daily-panel .daily-options { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 12px; }
+.daily-panel button { min-height: 38px; }
+.daily-panel a { color: var(--accent); text-decoration: underline; }
+.daily-panel .daily-next { margin-top: 1em; padding-top: .65em; border-top: 1px solid var(--border); }
+
+.daily-progress { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: .75rem; }
+.daily-progress summary { cursor: pointer; color: var(--accent); }
+.daily-progress ol { padding-inline-start: 1.5rem; }
+.daily-progress li { margin-top: .75rem; }

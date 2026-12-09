@@ -14,7 +14,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe4" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10182b" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="v2/css/styles.css?v=8" />
+  <link rel="stylesheet" href="v2/css/styles.css?v=9" />
   <style>
     .sidebar__user{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:8px 0 4px;border-top:1px solid var(--border);}
     .sidebar__avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:0 0 auto;}
@@ -76,12 +76,12 @@
       <section class="view" id="view-home">
         <header class="home__header">
           <h1>Your practice desk</h1>
-          <p class="home__sub">Choose a format for this session.</p>
+          <p class="home__sub">Each section has its own daily assignment and practice history.</p>
         </header>
         <div class="mode-grid">
           <button class="mode-card" data-mode="impromptu">
             <h2>Impromptu Speech</h2>
-            <p>Draw a topic and use seven minutes to prepare and speak.</p>
+            <p>Start with a minute to prepare and up to three minutes to speak.</p>
             <span class="mode-card__go">Start &rarr;</span>
           </button>
           <button class="mode-card" data-mode="interview">
@@ -91,7 +91,7 @@
           </button>
           <button class="mode-card" data-mode="toefl">
             <h2>TOEFL Oral Preparation</h2>
-            <p>Listen to four questions and give a 45-second answer to each.</p>
+            <p>Start with four timed answers, then practise the part that needs work.</p>
             <span class="mode-card__go">Start &rarr;</span>
           </button>
         </div>
@@ -103,6 +103,7 @@
           <h1>Impromptu Speech</h1>
           <p>Set your language, difficulty and subject field, then generate a topic.</p>
         </header>
+        <section class="daily-panel" id="dailySection-impromptu" aria-label="Daily practice plan" hidden></section>
 
         <div class="controls">
           <div class="dropdown" id="ddLang">
@@ -151,6 +152,7 @@
           <h1>Vericant Interview</h1>
           <p>Generate the full 5-section Vericant interview, then walk through it under the timer.</p>
         </header>
+        <section class="daily-panel" id="dailySection-interview" aria-label="Daily practice plan" hidden></section>
 
         <div class="topic-stage">
           <div class="topic-window">
@@ -173,6 +175,7 @@
           <h1>TOEFL Oral Preparation</h1>
           <p>Four official TOEFL questions, read aloud one at a time. Listen, answer within 45 seconds, then get a TOEFL-rubric score and AI feedback.</p>
         </header>
+        <section class="daily-panel" id="dailySection-toefl" aria-label="Daily practice plan" hidden></section>
 
         <div class="topic-stage">
           <div class="topic-window">
@@ -194,6 +197,7 @@
           <div class="practice__mode" id="practiceModeLabel">Impromptu Speech</div>
           <div class="practice__step" id="practiceStep" hidden></div>
           <h1 class="practice__prompt" id="practicePrompt">Topic</h1>
+          <p class="daily-label" id="practiceGoal" hidden></p>
         </header>
 
         <div class="practice__images" id="practiceImages" hidden></div>
@@ -236,6 +240,7 @@
           <h1>Results</h1>
           <p id="resultsPrompt">Your prompt</p>
         </header>
+        <section class="daily-panel" id="dailyResult" aria-label="Daily practice feedback" hidden></section>
 
         <div class="overall">
           <div class="overall__badge" id="overallBadge">–</div>
@@ -269,6 +274,7 @@
           <h1 id="historyTitle">Session</h1>
           <p id="historySub"></p>
         </header>
+        <section class="daily-panel" id="dailyHistory" aria-label="Daily practice feedback" hidden></section>
         <div class="history-detail" id="historyDetail"></div>
         <div class="results__actions">
           <button class="btn btn--ghost" id="btnHistoryBack">&larr; Back</button>
@@ -307,9 +313,11 @@
   <script src="js/ui.js"></script>
   <script src="v2/js/data.js?v=7"></script>
   <script src="v2/js/topics.js?v=7"></script>
-  <script src="v2/js/v2-ai.js?v=1"></script>
-  <script src="v2/js/v2-cloud.js?v=2"></script>
-  <script src="v2/js/app.js?v=13"></script>
+  <script src="v2/js/v2-ai.js?v=2"></script>
+  <script src="v2/js/v2-cloud.js?v=3"></script>
+  <script src="v2/js/daily-plan.js?v=1"></script>
+  <script src="v2/js/daily-view.js?v=1"></script>
+  <script src="v2/js/app.js?v=14"></script>
   <script>
     (function () {
       "use strict";

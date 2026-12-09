@@ -3,8 +3,8 @@
 Wetalk is an AI speech-practice web app for students. It has three practice
 modes - Impromptu Speech, Vericant Interview and TOEFL Oral Preparation - with
 timers, live speech transcription where the browser supports it, rubric-based
-scores and an AI examiner for feedback. Every finished session is saved to a
-cloud-synced 'Previous Work' sidebar on the left.
+scores and an AI examiner for feedback. Completed daily assignments appear automatically
+in the cloud-synced Previous Work sidebar.
 
 **Live site:** <https://junlinpeng.github.io/wetalk/>
 
@@ -17,7 +17,24 @@ Visitors can draw five warm-up cards on the homepage before signing in. During
 practice, the ring around the countdown shows how much time remains. Both
 interactions follow the device’s reduced-motion setting.
 
-## Practice modes
+## Daily practice
+
+Open a section to see its assignment for today. Impromptu starts with one minute
+to prepare and up to three minutes to speak. Interview starts with the full
+interview, and TOEFL starts with a full question set. Finish early if you have
+said what you wanted to say.
+
+The next assignment targets one skill from that section. It explains how to
+practise, how long to spend, and what to look for in the answer. Two successful
+attempts at the same level unlock the next challenge. Daily results and feedback
+are saved with the account's existing practice history. Free practice is available
+between assignments.
+
+Assignments use the saved results even when AI feedback is unavailable. The
+existing DeepSeek connection can add transcript-specific coaching. Selected
+content exercises include a curated lesson when the topic matches.
+
+## Free practice modes
 
 - **Impromptu Speech** - draw an NSDA-style topic (12 languages, difficulty and
   subject-field filters), prepare and speak under the 7:00 clock with a 30-second
