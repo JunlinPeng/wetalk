@@ -57,6 +57,32 @@ module.exports = {
         page.setDefaultTimeout(6500);
         const errors = [];
         page.on("pageerror", err => { if (!isBrowserNoise(err.message)) errors.push(err.message); });
+        if (mode === "impromptu") {
+          await page.goto(ctx.baseURL);
+          const first = await page.textContent("#samplePrompt");
+          for (const reducedMotion of ["no-preference", "reduce"]) {
+            await page.emulateMedia({ reducedMotion });
+            const draw = await page.evaluate(() => {
+              const button = document.querySelector("#drawPrompt");
+              button.focus();
+              button.click();
+              return {
+                count: document.querySelector("#topicCount").textContent,
+                topic: document.querySelector("#samplePrompt").textContent,
+                animations: document.querySelector("#samplePrompt").getAnimations().length
+              };
+            });
+            assert.equal(draw.count, "2 / 5");
+            assert.notEqual(draw.topic, first);
+            assert.equal(draw.animations, reducedMotion === "reduce" ? 0 : 1);
+            await page.evaluate(() => {
+              for (let i = 0; i < 4; i++) document.querySelector("#drawPrompt").click();
+            });
+            assert.equal(await page.textContent("#samplePrompt"), first);
+            assert.equal(await page.textContent("#topicCount"), "1 / 5");
+            assert.equal(await page.evaluate(() => document.activeElement.id), "drawPrompt");
+          }
+        }
         await signUp(page, ctx.baseURL, "speaker");
         if (mode === "interview") {
           await page.click('[data-mode="impromptu"]');
@@ -68,11 +94,28 @@ module.exports = {
         const begin = "#btn" + prefix + "Begin";
         assert.equal(await page.isVisible(begin), false, "Begin visible before generating a prompt");
         await page.click("#btn" + prefix + "Spin");
+        await page.waitForSelector(begin);
+        if (mode === "impromptu") await page.clock.install();
         await page.click(begin);
-        if (mode === "impromptu") await page.click("#btnStartPrep");
+        const offset = () => page.locator("#timerArc").evaluate(el => parseFloat(el.style.strokeDashoffset));
+        assert.equal(await offset(), 0, "start with a full clock");
+        if (mode === "impromptu") {
+          await page.click("#btnStartPrep");
+          await page.clock.fastForward(210000);
+          assert.ok(Math.abs(await offset() - 50) < 1, "half the shared clock has elapsed");
+        }
         for (let i = 0; i < answers; i++) {
           if (mode !== "toefl" || i % 2 === 0) await page.click("#btnStartSpeaking");
           await page.waitForSelector("#transcriptManual");
+          if (mode === "impromptu") {
+            assert.ok(Math.abs(await offset() - 50) < 1, "speaking continues the shared clock");
+            await page.clock.fastForward(225000);
+            assert.equal(await page.textContent("#timerPhase"), "Grace");
+            assert.ok(Math.abs(await offset() - 50) < 6, "dial counts down the 30-second grace period");
+            assert.match(await page.textContent("#timerTime"), /^0:1[45]$/);
+          } else {
+            assert.ok(await offset() < 5, "each new answer starts its own clock");
+          }
           assert.equal(await page.isVisible("#btnStartSpeaking"), false, "Start still visible during answer");
           const manual = page.locator("#transcriptManual");
           await manual.waitFor();

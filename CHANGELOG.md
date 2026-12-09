@@ -4,6 +4,8 @@
 
 ### Changed
 
+- The homepage warm-up now has a numbered topic deck. Practice timers show time remaining on a dial, with brief transitions for topic draws, view changes and expanded answers. Reduced motion shows each state immediately.
+
 - Replaced decorative space photography with palette-matched surfaces on the homepage, account screens, practice desk and error page.
 
 - All pages follow the device’s light or dark appearance, including form controls and browser theme colors.

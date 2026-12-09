@@ -77,7 +77,7 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="css/astronomy.css?v=4c1c936e7611" />
+  <link rel="stylesheet" href="css/astronomy.css?v=745405240776" />
 </head>
 <body class="landing">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -109,7 +109,10 @@
       </div>
       <div class="prompt-desk">
         <div class="prompt-sheet">
-          <p class="sheet-label">Impromptu warm-up</p>
+          <div class="sheet-head">
+            <p class="sheet-label">Impromptu warm-up</p>
+            <span class="sheet-count" id="topicCount" hidden></span>
+          </div>
           <p class="sheet-question" id="samplePrompt" aria-live="polite">When has changing your mind taken courage?</p>
           <div class="sheet-foot"><span>Try answering aloud</span><button type="button" id="drawPrompt" hidden>Another topic <span aria-hidden="true">&rarr;</span></button></div>
         </div>
@@ -137,7 +140,7 @@
     </section>
   </main>
   <footer class="site-foot"><div class="container foot-line"><strong>Wetalk</strong><a href="privacy.html">Privacy</a><a href="signin.html" id="footSignIn">Sign in</a></div></footer>
-  <script src="js/warmup.js"></script>
+  <script src="js/warmup.js?v=2"></script>
   <script src="js/config.js"></script>
   <script src="js/vendor/supabase.js"></script>
   <script src="js/auth.js"></script>
