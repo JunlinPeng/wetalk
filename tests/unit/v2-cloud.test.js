@@ -321,6 +321,47 @@ test("v2 cloud: mergeLists ignores invalid/duplicate entries and does not mutate
   assert.equal(JSON.stringify(remote), remoteBefore, "mergeLists must not mutate the remote list");
 });
 
+test("daily merge keeps the latest self-check alongside asynchronous coaching from either device", () => {
+  const win = loadCloud({ client: createMockClient() });
+  loadScripts(win, ["v2/js/daily-plan.js"]);
+  const { mergeLists } = win.WetalkV2Cloud;
+  const assignment = { mode: "impromptu", kind: "drill", skill: "delivery", speakSec: 60 };
+  const dailyPlan = { assignment, assessment: { success: true } };
+  const observation = { skill: "delivery", evidence: "transcript a", feedback: "Pause after the example.", met: null };
+  const coaching = session("a", 1, { dailyPlan, aiOverall: "Give the example room.", skillSelfCheck: true, skillSelfCheckedAt: 10 });
+  const check = session("a", 1, { dailyPlan, coachObservation: observation, skillSelfCheck: false, skillSelfCheckedAt: 20 });
+  for (const [local, remote] of [[coaching, check], [check, coaching]]) {
+    const [item] = mergeLists([local], [remote]);
+    assert.equal(item.aiOverall, coaching.aiOverall);
+    assert.deepEqual(plain(item.coachObservation), observation);
+    assert.equal(item.skillSelfCheckedAt, 20);
+    assert.equal(item.skillSelfCheck, false);
+    assert.equal(item.dailyPlan.assessment.success, false);
+  }
+  assert.equal(coaching.dailyPlan.assessment.success, true, "reassessing must not mutate either input");
+});
+
+test("offline daily work is retried only after loading the signed-in user's remote rows", async () => {
+  const daily = session("daily", 1, { dailyPlan: { assignment: { kind: "baseline", mode: "impromptu" } } });
+  const remote = session("remote", 2);
+  const client = createMockClient({ rows: [{ id: remote.id, payload: remote }], failPull: true });
+  const win = loadCloud({ client, local: [daily] });
+  const cloud = win.WetalkV2Cloud;
+  assert.deepEqual(plain(await cloud.init()), [daily]);
+  assert.equal(await cloud._flushNow(), false);
+  assert.equal(upsertsOf(client).length, 0);
+
+  client.state.failPull = false;
+  assert.deepEqual(plain(await cloud.init()).map(item => item.id), ["remote", "daily"]);
+  assert.equal(await cloud._flushNow(), true);
+  assert.deepEqual(plain(upsertsOf(client)[0].rows.map(row => row.id)), ["daily"]);
+  assert.equal(deletesOf(client).length, 0);
+
+  client.state.rows.push({ id: daily.id, payload: daily });
+  await cloud.init();
+  assert.equal(await cloud._flushNow(), false, "already synced daily rows do not queue another write");
+});
+
 /* ============================================================
    Row mapping - pure helpers
    ============================================================ */

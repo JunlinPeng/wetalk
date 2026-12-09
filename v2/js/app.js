@@ -139,6 +139,8 @@
     lang: "en", diff: "random", cat: "random",
     currentPrompt: null,      // { mode, modeLabel, text, speechLang, timing, stages? }
     currentResult: null,
+    assignment: null,
+    isDaily: false,
     viewHistoryId: null
   };
 
@@ -171,6 +173,7 @@
   function promptTextFor(mode, item) {
     if (mode === "toefl" && item && item.questions) {
       // Do not list the questions here: they are read aloud one at a time.
+      if (isFocusedDrill()) return item.topic + "\nOne question · " + fmt(state.assignment.speakSec) + " to answer";
       return item.topic + "\n4 questions · each is read aloud · 45 seconds to answer";
     }
     return item;
@@ -225,7 +228,9 @@
 
   function onLangSelect(code) {
     state.lang = code;
-    if (state.cat !== "random" && state.cat !== "general") state.cat = "random";
+    if (!categoriesForLang(code).some(function (category) { return category.code === state.cat; })) {
+      state.cat = "random";
+    }
     renderDropdown("ddCat", "catTrigger", "catMenu", "catIcon", "catValue",
       categoriesForLang(code), state.cat, onCatSelect);
     if (state.currentPrompt) { /* keep existing prompt until re-spin */ }
@@ -269,6 +274,19 @@
   function spinVericant(textEl, btn, actions, framework) {
     var V = global.WETALK_VERICANT;
     var stages = buildVericantStages();
+    if (isFocusedDrill()) {
+      var index = drillIndex(stages.length);
+      var stage = stages[index];
+      if (stage.followup && index > 0) {
+        var previous = stages[index - 1];
+        stage.text = previous.text + " " + stage.text;
+        stage.image = previous.image;
+        stage.image2 = previous.image2;
+      }
+      stage.prep = state.assignment.prepSec;
+      stage.speak = state.assignment.speakSec;
+      stages = [stage];
+    }
 
     textEl.classList.remove("is-settled", "is-placeholder");
     textEl.classList.add("topic-text--list");
@@ -282,13 +300,14 @@
     framework.hidden = false;
 
     state.currentPrompt = {
-      mode: "interview", modeLabel: "Vericant Interview", text: "Vericant Interview (5 sections)",
+      mode: "interview", modeLabel: "Vericant Interview", text: stages.length === 1 ? stages[0].text : "Vericant Interview (5 sections)",
       speechLang: "en-US", timing: { combined: false, prep: 0, speak: 0 },
-      meta: "🎥 Vericant · 5 sections",
-      lang: state.lang, diff: state.diff, cat: state.cat,
+      meta: stages.length === 1 ? "Vericant · " + stages[0].section : "🎥 Vericant · 5 sections",
+      lang: "en", diff: state.diff, cat: state.cat,
       qType: "vericant", topic: null, stages: stages
     };
 
+    updateDailyResource(stages[0].text);
     actions.hidden = false;
     btn.disabled = false;
   }
@@ -302,6 +321,18 @@
     if (rollingButton) rollingButton.disabled = false;
     rollingButton = null;
     rollTimer = null;
+  }
+
+  function isFocusedDrill() {
+    return state.isDaily && state.assignment.kind === "drill";
+  }
+
+  function drillIndex(length) {
+    return Math.max(0, Math.min(state.assignment.stageIndex || 0, length - 1));
+  }
+
+  function updateDailyResource(prompt) {
+    if (state.isDaily) global.WetalkDailyView.showResource(state.mode, prompt, state.assignment);
   }
 
   function spin(mode) {
@@ -358,27 +389,32 @@
         if (mode === "impromptu") {
           var L = global.WETALK_LANGUAGES.filter(function (l) { return l.code === state.lang; })[0];
           speechLang = L ? L.speech : "en-US";
-          timing = { combined: true, total: 420, grace: 30 };
+          timing = state.isDaily
+            ? { combined: false, prep: state.assignment.prepSec, speak: state.assignment.speakSec }
+            : { combined: true, total: 420, grace: 30 };
           modeLabel = "Impromptu Speech";
           var dName = global.WETALK_DIFFICULTIES.filter(function (d) { return d.code === state.diff; })[0].name;
-          var cName = global.WETALK_CATEGORIES.filter(function (c) { return c.code === state.cat; })[0].name;
+          var cName = categoriesForLang(state.lang).filter(function (c) { return c.code === state.cat; })[0].name;
           promptMeta = L.flag + " " + L.name + " · " + dName + " · " + cName;
         } else if (mode === "toefl") {
-          timing = { combined: false, prep: 0, speak: 45 };
+          timing = isFocusedDrill()
+            ? { combined: false, prep: state.assignment.prepSec, speak: state.assignment.speakSec }
+            : { combined: false, prep: 0, speak: 45 };
           modeLabel = "TOEFL Oral Preparation";
-          promptMeta = "📝 " + finalItem.topic + " · 4 questions · 45s each";
+          promptMeta = finalItem.topic + (isFocusedDrill() ? " · One question" : " · 4 questions · 45s each");
         }
         if (meta) meta.textContent = promptMeta;
 
         state.currentPrompt = {
           mode: mode, modeLabel: modeLabel, text: finalText, speechLang: speechLang,
           timing: timing, meta: promptMeta,
-          lang: state.lang, diff: state.diff, cat: state.cat,
+          lang: mode === "impromptu" ? state.lang : "en", diff: state.diff, cat: state.cat,
           qType: mode === "toefl" ? "set" : null,
           topic: mode === "toefl" ? finalItem.topic : null,
-          questions: mode === "toefl" ? finalItem.questions : null,
+          questions: mode === "toefl" ? (isFocusedDrill() ? [finalItem.questions[drillIndex(finalItem.questions.length)]] : finalItem.questions) : null,
           image: mode === "toefl" ? (finalItem.img || null) : null
         };
+        updateDailyResource(state.currentPrompt.questions ? state.currentPrompt.questions[0] : finalText);
         return;
       }
       interval += 16;
@@ -399,16 +435,20 @@
 
   function goHome() { stopSession(); showView("home"); }
 
-  function openMode(mode) {
+  function openMode(mode, selectDaily) {
     stopSession();
+    var history = getHistory();
+    state.assignment = global.WetalkDailyPlan.getAssignment(mode, history);
+    state.isDaily = selectDaily !== false && !state.assignment.completed;
     state.currentPrompt = null;
     state.currentResult = null;
     $("topicText").textContent = "Your topic will appear here";
     $("topicText").classList.add("is-placeholder");
-    $("interviewText").textContent = "Your 5-section interview will appear here";
+    var focused = isFocusedDrill();
+    $("interviewText").textContent = focused ? "Your interview question will appear here" : "Your 5-section interview will appear here";
     $("interviewText").classList.add("is-placeholder");
     $("interviewText").classList.remove("topic-text--list");
-    $("toeflText").textContent = "Your TOEFL interview set will appear here";
+    $("toeflText").textContent = focused ? "Your TOEFL question will appear here" : "Your TOEFL question set will appear here";
     $("toeflText").classList.add("is-placeholder");
     $("toeflText").classList.remove("topic-text--list");
     $("topicMeta").textContent = "";
@@ -416,7 +456,31 @@
     $("practiceActions").hidden = true;
     $("interviewActions").hidden = true;
     $("toeflActions").hidden = true;
+    if (mode === "interview" || mode === "toefl") {
+      var prefix = mode === "interview" ? "Interview" : "Toefl";
+      var heading = $("view-" + mode).querySelector(".view__header p");
+      heading.textContent = focused ? "Draw one question for today's exercise."
+        : mode === "interview" ? "Practise the five interview sections, including follow-up questions."
+        : "Answer four questions, with up to 45 seconds for each answer.";
+      $("btn" + prefix + "Spin").textContent = focused ? "Draw a question" : mode === "interview" ? "Generate interview" : "Generate questions";
+      $("btn" + prefix + "Respin").textContent = focused ? "New question" : mode === "interview" ? "New interview" : "New set";
+      $("btn" + prefix + "Begin").textContent = focused ? "Begin exercise" : "Begin practice";
+    }
     showView(mode);
+    global.WetalkDailyView.showSection(mode, state.assignment, state.isDaily, function (daily) {
+      openMode(mode, daily);
+    }, history);
+  }
+
+  // Recheck when the account history arrives, another tab finishes a round,
+  // or a learner leaves the setup screen open overnight.
+  function refreshSection() {
+    if (["impromptu", "interview", "toefl"].indexOf(state.mode) < 0) return false;
+    var next = global.WetalkDailyPlan.getAssignment(state.mode, getHistory());
+    if (JSON.stringify(next) === JSON.stringify(state.assignment)) return false;
+    var useDaily = state.isDaily || next.day !== state.assignment.day;
+    openMode(state.mode, useDaily);
+    return true;
   }
 
   // ---------------- Practice session ----------------
@@ -440,21 +504,27 @@
   function beginPractice() {
     var p = state.currentPrompt;
     if (!p) return;
+    if (refreshSection()) {
+      toast("Your daily plan has changed. Draw a question for the updated plan.");
+      return;
+    }
     manualTranscript = false;
 
     var isSeq = false;
     var stages = null;
-    if (p.mode === "toefl" && p.questions && p.questions.length > 1) {
+    if (p.mode === "toefl" && p.questions && p.questions.length) {
       isSeq = true;
       stages = p.questions.map(function (q) {
         return { text: q, prep: p.timing.prep, speak: p.timing.speak, image: p.image || null };
       });
-    } else if (p.mode === "interview" && p.stages && p.stages.length > 1) {
+    } else if (p.mode === "interview" && p.stages && p.stages.length) {
       isSeq = true;
       stages = p.stages.slice();
     }
 
     session = {
+      assignment: state.isDaily ? state.assignment : null,
+      startedAt: Date.now(),
       combined: p.timing.combined,
       total: p.timing.total || 0,
       grace: p.timing.grace || 0,
@@ -475,11 +545,18 @@
       qIndex: 0,
       transcripts: [],
       speakSecs: [],
+      inputMethods: [],
+      earlyFinishes: [],
       totalSpeakSec: 0,
       ttsOk: true
     };
 
     $("practiceModeLabel").textContent = p.modeLabel;
+    var goal = $("practiceGoal");
+    if (goal) {
+      goal.hidden = !isFocusedDrill();
+      goal.textContent = isFocusedDrill() ? state.assignment.successCriterion : "";
+    }
     resetTranscriptUI();
 
     var isReadAloud = p.mode === "toefl" || p.mode === "interview";
@@ -500,12 +577,17 @@
       return;
     }
 
-    $("btnStartPrep").hidden = false;
-    $("btnStartSpeaking").hidden = true;
+    var readyToSpeak = !!session.assignment && !session.prepSec;
+    if (readyToSpeak) {
+      session.phase = "ready";
+      session.remaining = session.speakSec;
+    }
+    $("btnStartPrep").hidden = readyToSpeak;
+    $("btnStartSpeaking").hidden = !readyToSpeak;
     $("btnFinish").hidden = true;
     $("timerPhase").textContent = "Ready";
     renderTimer();
-    $("timerHint").textContent = "Press “Start Prep” to begin.";
+    $("timerHint").textContent = readyToSpeak ? "Start speaking when you are ready." : "Press “Start Prep” to begin.";
   }
 
   function currentQuestion() {
@@ -588,14 +670,15 @@
     startTicker();
     $("btnStartPrep").hidden = true;
     $("btnStartSpeaking").hidden = false;
-    $("btnFinish").hidden = false;
+    $("btnFinish").hidden = !!session.assignment;
     $("timerPhase").textContent = "Prep";
-    $("timerHint").textContent = session.combined ? "Prepare, then press “Start Speaking” when ready (7:00 shared clock)." : "Prepare your answer.";
+    $("timerHint").textContent = session.combined ? "Prepare, then press “Start Speaking” when ready (7:00 shared clock)."
+      : "Prepare your answer. The speaking timer starts when prep ends, or you can start early.";
   }
 
   function startSpeaking() {
     if (!session) return;
-    if (isReadAloudMode() && session.phase === "listening") { beginRecording(); return; }
+    if (isReadAloudMode()) { beginRecording(); return; }
     if (session.phase !== "prep" && session.phase !== "ready") return;
     session.phase = "speaking";
     if (!session.combined) {
@@ -605,6 +688,7 @@
     }
     session.speakStart = Date.now();
     $("btnStartSpeaking").hidden = true;
+    $("btnFinish").hidden = false;
     $("timerPhase").textContent = "Speaking";
     $("timerHint").textContent = "Speak now.";
     renderTimer();
@@ -622,7 +706,7 @@
     session.phase = "listening";
     session.ttsOk = true;
     session.running = false;
-    session.remaining = session.speakSec;
+    session.remaining = isFocusedDrill() && session.prepSec > 0 ? session.prepSec : session.speakSec;
     session.speakStart = 0;
     stopTicker();
 
@@ -639,13 +723,15 @@
     $("timerHint").textContent = "The question is being read aloud — the text stays hidden.";
     $("transcriptStatus").textContent = "waiting";
     $("transcriptStatus").classList.remove("is-listening");
-    $("transcriptBox").textContent = "The question is being read aloud. Recording starts automatically when it finishes.";
+    $("transcriptBox").textContent = isFocusedDrill() && session.prepSec > 0
+      ? "Listen to the question. Your preparation time starts when it finishes."
+      : "The question is being read aloud. Recording starts automatically when it finishes.";
 
     replayQuestion();
   }
 
   function beginRecording() {
-    if (!isReadAloudMode() || session.phase !== "listening") return;
+    if (!isReadAloudMode() || (session.phase !== "listening" && session.phase !== "prep")) return;
     session.phase = "speaking";
     session.remaining = session.speakSec;
     session.running = true;
@@ -675,12 +761,29 @@
       session.ttsOk = false;
       renderCurrentQuestion();
       $("btnReplay").hidden = true;
+      if (isFocusedDrill() && session.prepSec > 0) { prepareReadAloudAnswer(); return; }
       $("btnStartSpeaking").hidden = false;
       $("timerPhase").textContent = "Ready";
       $("timerHint").textContent = "Text-to-speech is unavailable — read the question above, then press “Start Speaking”.";
       $("transcriptBox").textContent = "Read the question above, then press “Start Speaking”.";
     }
-    if (!speakQuestion(text, beginRecording, showTextQuestion)) showTextQuestion();
+    if (!speakQuestion(text, prepareReadAloudAnswer, showTextQuestion)) showTextQuestion();
+  }
+
+  function prepareReadAloudAnswer() {
+    if (!session || session.phase !== "listening") return;
+    if (!isFocusedDrill() || !session.prepSec) { beginRecording(); return; }
+    session.phase = "prep";
+    session.remaining = session.prepSec;
+    session.running = true;
+    $("btnReplay").hidden = true;
+    $("btnStartSpeaking").hidden = false;
+    $("timerPhase").textContent = "Prep";
+    $("timerHint").textContent = "Prepare your answer. The speaking timer starts when prep ends, or you can start early.";
+    $("practicePrompt").textContent = currentQuestion();
+    $("transcriptBox").textContent = "Your answer starts when the preparation timer ends.";
+    startTicker();
+    renderTimer();
   }
 
   function tick() {
@@ -694,6 +797,7 @@
       if (session.remaining <= -session.grace) { completeQuestion(); return; }
     } else {
       if (session.phase === "prep" && session.remaining <= 0) {
+        if (session.assignment) { startSpeaking(); return; }
         session.remaining = 0;
         session.running = false;
         session.phase = "ready";
@@ -710,7 +814,9 @@
 
   function renderTimer() {
     var t = $("timerTime");
-    var speakingClock = session.phase === "speaking" || session.phase === "listening";
+    var speakingClock = session.phase === "speaking" ||
+      (session.phase === "listening" && !(isFocusedDrill() && session.prepSec > 0)) ||
+      (session.phase === "ready" && !session.prepSec);
     var duration = session.combined ? session.total : (speakingClock ? session.speakSec : session.prepSec);
     var remaining = session.remaining;
     if (session.combined && remaining <= 0 && session.grace > 0) {
@@ -734,16 +840,22 @@
   }
 
   function completeQuestion() {
-    if (!session) return;
+    if (!session || session.phase === "finished") return;
+    if (session.assignment && session.phase !== "speaking") return;
+    var finishedEarly = session.remaining > 0 && session.speakStart > 0;
+    session.phase = "finished";
     session.running = false;
     stopTicker();
     cancelSpeech();
     $("recDot").hidden = true;
-    var speakSec = session.speakStart ? (Date.now() - session.speakStart) / 1000 : 0;
+    var speakSec = session.speakStart ? Math.max(0, (Date.now() - session.speakStart) / 1000) : 0;
+    if (!session.combined) speakSec = Math.min(speakSec, session.speakSec);
     session.totalSpeakSec += speakSec;
     stopRecognition();
 
     var text = getTranscript();
+    session.earlyFinishes[session.qIndex] = finishedEarly;
+    session.inputMethods[session.qIndex] = manualTranscript ? "typed" : "speech";
     if (session.isSeq) {
       session.transcripts[session.qIndex] = text;
       session.speakSecs[session.qIndex] = speakSec;
@@ -1308,8 +1420,74 @@
     return maxScore === 6 ? n.toFixed(1) : String(value);
   }
 
+  function refreshDailyAssessment(result) {
+    if (!result.dailyPlan) return;
+    var daily = result.dailyPlan;
+    daily.assessment = global.WetalkDailyPlan.assess(daily.assignment, result);
+    if (state.mode === "results" && state.currentResult === result) {
+      showDailyFeedback("dailyResult", result);
+    }
+  }
+
+  function showDailyFeedback(panelId, result) {
+    global.WetalkDailyView.showResult(panelId, result, getHistory(), function (met) {
+      var history = getHistory();
+      var index = history.findIndex(function (item) { return item.id === result.id; });
+      if (index < 0) {
+        toast("Save this session to Previous Work before checking your answer.");
+        return;
+      }
+      var saved = history[index];
+      if (!saved.dailyPlan) return;
+      saved.skillSelfCheck = met;
+      saved.skillSelfCheckedAt = Date.now();
+      saved.dailyPlan.assessment = global.WetalkDailyPlan.assess(saved.dailyPlan.assignment, saved);
+      if (!saveHistory(history)) {
+        toast("Could not save your self-check. Please try again.");
+        return;
+      }
+      if (state.currentResult && state.currentResult.id === saved.id) {
+        state.currentResult.skillSelfCheck = met;
+        state.currentResult.skillSelfCheckedAt = saved.skillSelfCheckedAt;
+        state.currentResult.dailyPlan.assessment = saved.dailyPlan.assessment;
+      }
+      showDailyFeedback(panelId, saved);
+    });
+  }
+
+  function completeDailyPlan(result) {
+    var assignment = session.assignment;
+    if (!assignment) return;
+    result.startedAt = session.startedAt;
+    result.inputMethod = session.inputMethods.indexOf("typed") >= 0 ? "typed" : "speech";
+    result.finishedEarly = session.earlyFinishes[0];
+    (result.questions || []).forEach(function (question, i) {
+      question.inputMethod = session.inputMethods[i];
+      question.finishedEarly = session.earlyFinishes[i];
+      question.prepSec = session.questions[i].prep;
+      question.speakSec = session.questions[i].speak;
+    });
+    // If another tab completed this assignment, keep this answer as extra practice.
+    var completed = getHistory().some(function (item) {
+      var other = item.dailyPlan && item.dailyPlan.assignment;
+      return item.mode === result.mode && other && other.day === assignment.day;
+    });
+    if (completed) {
+      toast("This daily assignment was already completed. You can save this extra practice.");
+      return;
+    }
+    result.dailyPlan = { assignment: assignment };
+    refreshDailyAssessment(result);
+    if (storeResult(result)) {
+      renderHistory();
+    } else {
+      toast("Could not save your daily progress. Use Save to My Work to retry.");
+    }
+  }
+
   function renderResults() {
     var r = state.currentResult;
+    completeDailyPlan(r);
     var criteria = r.criteria || global.WETALK_CRITERIA;
     var maxScore = (r.scores && r.scores.max) || 5;
     var isMulti = r.questions && r.questions.length;
@@ -1320,7 +1498,7 @@
     $("overallBadge").textContent = fmtScore(r.scores.overall, maxScore);
     var overallLabelEl = $("overallLabel");
     if (overallLabelEl) overallLabelEl.textContent = band ? "Overall score (SEE, 0–6) · " + band : "Overall score";
-    $("overallMeta").textContent = r.modeLabel + " · spoke ~" + r.stats.duration + "s · " +
+    $("overallMeta").textContent = r.modeLabel + " · answer time ~" + r.stats.duration + "s · " +
       r.stats.wordCount + " words · " + r.stats.wpm + " wpm" +
       (r.stats.fillers ? " · " + r.stats.fillers + " filler words" : "") +
       (maxScore === 6 ? " · SEE scale (0–6)" : "") +
@@ -1333,7 +1511,7 @@
         aiOverallEl.innerHTML = '<div class="ai-overall__title">🤖 AI Examiner — Overall</div>' +
           '<div class="ai-overall__body">' + escapeHtml(r.aiOverall) + '</div>';
         aiOverallEl.hidden = false;
-      } else if (isMulti) {
+      } else if (isMulti || r.dailyPlan) {
         aiOverallEl.className = "ai-overall is-loading";
         aiOverallEl.textContent = "Generating AI examiner summary…";
         aiOverallEl.hidden = false;
@@ -1380,7 +1558,10 @@
 
     animateScoreRows($("view-results"));
     showView("results");
-    if (isMulti && !r.aiOverall) requestAiFeedback(r);
+    showDailyFeedback("dailyResult", r);
+    $("btnSave").textContent = r.dailyPlan && getHistory().some(function (item) { return item.id === r.id; })
+      ? "View saved session" : "Save to My Work";
+    if ((isMulti || r.dailyPlan) && !r.aiOverall) requestAiFeedback(r);
   }
 
   // Share the finished result: native share sheet where available, clipboard
@@ -1435,18 +1616,24 @@
   function closeSettings() { $("settingsModal").close(); }
 
   function requestAiFeedback(result) {
-    if (!result || !result.questions || !result.questions.length || result.aiOverall) return;
-    if (result.mode !== "toefl" && result.mode !== "interview") return;
-    var isInterview = result.mode === "interview";
-    var questions = result.questions.map(function (q, i) {
-      return { index: i + 1, prompt: q.q, label: isInterview ? (q.label || "") : "", transcript: q.transcript, stats: q.stats, scores: q.scores };
+    if (!result || result.aiOverall) return;
+    var assignment = result.dailyPlan && result.dailyPlan.assignment;
+    var answers = result.questions && result.questions.length ? result.questions : [result];
+    if (!assignment && !result.questions) return;
+    var questions = answers.map(function (q) {
+      return {
+        prompt: q.q || result.title, label: q.label, transcript: q.transcript,
+        inputMethod: q.inputMethod, finishedEarly: q.finishedEarly, elapsedSec: q.stats && q.stats.duration
+      };
     });
     if (!global.WetalkV2AI || typeof global.WetalkV2AI.requestFeedback !== "function") {
       applyAiFeedback(result, { error: "unavailable" });
       return;
     }
     global.WetalkV2AI.requestFeedback({
-      rubric: isInterview ? "vericant" : "toefl",
+      rubric: result.mode === "interview" ? "vericant" : result.mode,
+      daily: assignment,
+      lang: result.lang,
       topic: result.title || "",
       questions: questions
     }).then(function (data) {
@@ -1472,7 +1659,7 @@
         : (code === "unauthorized" || code === "no_config")
           ? "AI feedback needs a signed-in account - sign in again to enable the included AI. The rule-based tips above still apply."
           : "AI feedback is unavailable right now (network or AI error). The rule-based tips above still apply.";
-      result.questions.forEach(function (q, i) {
+      (result.questions || []).forEach(function (q, i) {
         var el = $("ai-q-" + i);
         if (el) { el.className = "qcard__ai qcard__note"; el.textContent = reason; }
       });
@@ -1482,7 +1669,7 @@
       return;
     }
 
-    result.questions.forEach(function (q, i) {
+    (result.questions || []).forEach(function (q, i) {
       var text = (qs[i] && qs[i].feedback) || "";
       q.aiFeedback = text || null;
       if (!isCurrent) return;
@@ -1498,6 +1685,18 @@
         '<div class="qcard__ai-body">' + escapeHtml(text) + '</div>';
     });
     if (data.overall) result.aiOverall = data.overall;
+    var stored = getHistory();
+    var index = stored.findIndex(function (item) { return item && item.id === result.id; });
+    if (index >= 0 && typeof stored[index].skillSelfCheck === "boolean" &&
+        (typeof result.skillSelfCheck !== "boolean" ||
+        (Number(stored[index].skillSelfCheckedAt) || 0) >= (Number(result.skillSelfCheckedAt) || 0))) {
+      result.skillSelfCheck = stored[index].skillSelfCheck;
+      result.skillSelfCheckedAt = stored[index].skillSelfCheckedAt;
+    }
+    if (result.dailyPlan) {
+      if (data.coachObservation) result.coachObservation = data.coachObservation;
+      refreshDailyAssessment(result);
+    }
     if (isCurrent) {
       var ov = $("aiOverall");
       if (ov && data.overall) {
@@ -1512,14 +1711,14 @@
     }
     // If the user already saved this session, refresh the stored copy (and the
     // history page itself if that is what they are currently viewing).
-    var stored = getHistory();
-    for (var j = 0; j < stored.length; j++) {
-      if (stored[j] && stored[j].id === result.id) {
-        stored[j] = result;
-        saveHistory(stored);
-        if (state.mode === "history" && state.viewHistoryId === result.id) openHistory(result.id);
-        break;
+    if (index >= 0) {
+      stored[index] = result;
+      if (!saveHistory(stored)) {
+        toast("Could not save the updated feedback on this device.");
+        return;
       }
+      if (state.mode === "history" && state.viewHistoryId === result.id) openHistory(result.id);
+      refreshSection();
     }
   }
 
@@ -1636,22 +1835,37 @@
     }
 
     detail.innerHTML = rows + overall + aiOverall + scores + tips + questions + transcript;
+    showDailyFeedback("dailyHistory", item);
     animateScoreRows(detail);
     renderHistory();
+  }
+
+  function storeResult(result) {
+    var list = getHistory().filter(function (item) { return item.id !== result.id; });
+    list.unshift(result);
+    return saveHistory(list.slice(0, 300));
   }
 
   function saveResult() {
     var r = state.currentResult;
     if (!r) return;
-    var list = getHistory();
-    list.unshift(r);
-    if (!saveHistory(list.slice(0, 300))) { toast("Could not save this practice on this device."); return; }
+    if (getHistory().some(function (item) { return item.id === r.id; })) {
+      openHistory(r.id);
+      return;
+    }
+    if (!storeResult(r)) { toast("Could not save this practice on this device."); return; }
     toast("Saved to your work.");
     openHistory(r.id);
   }
 
   // ---------------- Wiring ----------------
   function wire() {
+    global.addEventListener("storage", function (event) {
+      if (!event.key || event.key.indexOf("wetalk.v2.history.") === 0) {
+        renderHistory();
+        refreshSection();
+      }
+    });
     document.querySelectorAll(".mode-card").forEach(function (card) {
       card.addEventListener("click", function () { openMode(card.getAttribute("data-mode")); });
     });
@@ -1716,6 +1930,7 @@
         if (state.mode === "history") goHome();
         toast("History cleared.");
         renderHistory();
+        refreshSection();
       }
     });
   }
@@ -1739,6 +1954,7 @@
       if (global.WetalkV2Cloud && typeof global.WetalkV2Cloud.init === "function") {
         global.WetalkV2Cloud.init().then(function () {
           renderHistory();
+          refreshSection();
         }).catch(function () {});
       }
     } catch (e) {}

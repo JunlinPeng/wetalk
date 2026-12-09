@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Independent daily assignments for Impromptu, Interview and TOEFL, with adaptive timing, saved feedback and next-day drills.
+
 ### Changed
 
 - The homepage warm-up now has a numbered topic deck. Practice timers show time remaining on a dial, with brief transitions for topic draws, view changes and expanded answers. Reduced motion shows each state immediately.

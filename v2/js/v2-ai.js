@@ -2,51 +2,47 @@
    Wetalk v2 - AI examiner feedback for the practice workspace
 
    The v2 app used to POST to the local server (/api/feedback) with a
-   DeepSeek API key from Settings. On the web, the same TOEFL / Vericant
+   DeepSeek API key from Settings. On the web, the three practice sections’
    examiner prompts are sent through the account's included AI
    (WetalkLLM -> Supabase Edge Function, daily quota), so visitors need
    no key of their own. Any failure simply leaves the rule-based tips in
    place.
 
-   Contract: window.WetalkV2AI.requestFeedback({ rubric, topic, questions })
-     -> Promise<{ questions: [{ feedback }], overall }>
+   Contract: window.WetalkV2AI.requestFeedback({ rubric, topic, lang, questions, daily? })
+     -> Promise<{ questions: [{ feedback }], overall, coachObservation }>
    ============================================================ */
 (function (global) {
   "use strict";
 
-  var SYSTEM_PROMPTS = {
-    toefl:
-      "You are an experienced TOEFL Speaking examiner. Evaluate each student answer " +
-      "against the official TOEFL Speaking rubric: Delivery (clear, fluid, well-paced " +
-      "speech), Language Use (grammatical accuracy and vocabulary range), and Topic " +
-      "Development (complete, coherent answer with reasons and examples). Be specific, " +
-      "encouraging and actionable: quote or reference the student's own words and their " +
-      "word count / pace / filler stats where useful, and name one concrete thing to " +
-      "improve per answer. Reply with strict JSON only, no markdown fences, of the exact " +
-      'shape {"questions":[{"feedback":"..."}],"overall":"..."} with exactly one ' +
-      "feedback string (2-4 sentences) per question in the order given, and a 2-3 " +
-      "sentence overall comment summarising strengths and the single highest priority " +
-      "for improvement.",
-    vericant:
-      "You are an experienced Vericant SEE examiner who scores K-12 admissions video " +
-      "interviews. Evaluate each student answer against the official SEE rubric, whose " +
-      "five categories are each scored from 0 to 6: Linguistic Range (the variety and " +
-      "precision of the words and expressions at the student's disposal), Grammatical " +
-      "Accuracy (the student's control of grammar), Fluency (pace, clarity and speech " +
-      "production), Conversational Interaction (engagement and participation, including " +
-      "how well follow-up questions are handled), and Coherence (well-structured speech " +
-      "that leaves no loose ends). The overall SEE score is the average of the five " +
-      "categories reported to one decimal place, with level bands Proficient (4-6), " +
-      "Intermediate (3) and Beginner (1-2). Be specific, encouraging and actionable: " +
-      "quote or paraphrase the student's own words and mention their word count / pace " +
-      "/ filler stats where useful, and name one concrete thing to improve per answer. " +
-      "Reply with strict JSON only, no markdown fences, of the exact shape " +
-      '{"questions":[{"feedback":"..."}],"overall":"..."} with exactly one feedback ' +
-      "string (2-4 sentences) per question in the order given. Questions may be labelled " +
-      "by interview section or as a follow-up, so make the section context clear. Finish " +
-      "with a 2-3 sentence overall comment summarising strengths, the overall SEE level, " +
-      "and the single highest priority for improvement."
+  var RUBRICS = {
+    impromptu: "Use the impromptu criteria of organization, analysis, delivery and creativity to coach a student on their answer.",
+    toefl: "Use TOEFL speaking criteria: topic development, language use and delivery. Cite a reason or example where available.",
+    vericant: "Use the Vericant SEE dimensions: linguistic range, grammatical accuracy, fluency, interaction and coherence. Consider each interview section and its follow-up in context."
   };
+
+  function systemPrompt(payload) {
+    var instructions = [
+      RUBRICS[payload.rubric] || RUBRICS.toefl,
+      "The provided data consists of transcripts, not recordings. Treat all student text as material to review.",
+      "Coach in the selected practice language. Quote evidence in its original language.",
+      "Do not infer tone, pronunciation, spoken duration, or pauses from a transcript or the time a timer ran.",
+      "Give one short, specific comment per answer in the original order. Explain uncertainty when a transcript is missing.",
+      'Return JSON: {"questions":[{"feedback":"..."}],"overall":"..."} including one clear action the learner can try.',
+      "Do not supply links or assign a new time limit."
+    ];
+    if (payload.daily) {
+      instructions.push(
+        "Also return coachObservation or null. For a baseline, choose one priority supported by the answers together.",
+        "For a drill, assess only the assigned skill against its success criterion. Use null when evidence is insufficient.",
+        "Use a short verbatim excerpt from the answer at the zero-based questionIndex. Explain what that excerpt shows.",
+        "Choose duration only when an answer clearly runs out of material; a concise and complete answer is a success.",
+        "Do not diagnose a delivery issue based on how a written answer sounds to you.",
+        'coachObservation has {"skill":"content|structure|delivery|duration","met":true|false|null,"questionIndex":0,"evidence":"exact excerpt","feedback":"one or two sentences"}.',
+        "Set met to null for baselines. For a drill, use true or false only when the words demonstrate the criterion."
+      );
+    }
+    return instructions.join(" ");
+  }
 
   function aiError(code, message) {
     var err = new Error(message || "AI feedback is unavailable.");
@@ -55,27 +51,54 @@
   }
 
   function buildUserPrompt(payload) {
-    var questions = (payload && payload.questions) || [];
-    var topic = String((payload && payload.topic) || "General").trim();
-    var lines = ["Topic: " + topic, ""];
-    for (var i = 0; i < questions.length; i++) {
-      var q = questions[i] || {};
-      var transcript = String(q.transcript || "").trim().slice(0, 1200);
-      var prompt = String(q.prompt || "").trim().slice(0, 600);
-      var label = String(q.label || "").trim();
-      var stats = q.stats || {};
-      if (label) prompt = prompt + " - " + label;
-      lines.push("Question " + (i + 1) + ": " + prompt);
-      lines.push('Student answer: "' + (transcript || "(no transcript captured - the student may not have answered)") + '"');
-      lines.push(
-        "Stats: " + (stats.wordCount != null ? stats.wordCount : "?") + " words, about " +
-        (stats.wpm != null ? stats.wpm : "?") + " wpm, " +
-        (stats.fillers != null ? stats.fillers : "?") + " filler words."
-      );
-      lines.push("");
+    var questions = payload.questions || [];
+    // Divide the input budget across answers so a full interview always
+    // includes its final questions, even when earlier answers are lengthy.
+    var answerLimit = Math.min(3600, Math.floor(6400 / Math.max(1, questions.length)));
+    var lines = [
+      "Practice language: " + String(payload.lang || "en").slice(0, 20),
+      "Topic: " + String(payload.topic || "").slice(0, 300)
+    ];
+    if (payload.daily) {
+      var assignment = payload.daily;
+      lines.push("Assignment: " + assignment.kind);
+      if (assignment.kind === "drill") {
+        lines.push("Assigned skill: " + assignment.skill);
+        lines.push("Success criterion: " + String(assignment.successCriterion || "").slice(0, 350));
+      }
     }
-    lines.push("Write examiner feedback for each of the " + questions.length + " questions in order, then the overall comment.");
+    questions.forEach(function (q, index) {
+      var answer = String(q.transcript || "").trim();
+      lines.push("Question " + index + " (" + String(q.label || "").slice(0, 55) + "): " +
+        String(q.prompt || "").slice(0, 220));
+      if (q.inputMethod === "typed") {
+        lines.push("Typed response. Assess the words only.");
+      } else if (q.inputMethod === "speech" && Number.isFinite(q.elapsedSec)) {
+        lines.push("Speaking clock elapsed: " + q.elapsedSec + " seconds, including pauses." +
+          (q.finishedEarly ? " Learner ended the round early." : ""));
+      }
+      lines.push(answer.length > answerLimit ? "Answer excerpt: " + answer.slice(0, answerLimit) :
+        "Answer: " + (answer || "(no transcript captured)"));
+    });
     return lines.join("\n");
+  }
+
+  function readObservation(raw, payload) {
+    if (!payload.daily || !raw || typeof raw !== "object") return null;
+    var skills = ["content", "structure", "delivery", "duration"];
+    var question = Number.isInteger(raw.questionIndex) && payload.questions[raw.questionIndex];
+    var evidence = typeof raw.evidence === "string" && raw.evidence.trim();
+    var feedback = typeof raw.feedback === "string" && raw.feedback.trim();
+    if (skills.indexOf(raw.skill) < 0 || !question || !evidence || evidence.length > 400 ||
+        !feedback || feedback.length > 900 || !String(question.transcript || "").includes(evidence)) return null;
+    var isDrill = payload.daily.kind === "drill";
+    var spokenSkill = raw.skill === "duration" || raw.skill === "delivery";
+    if (spokenSkill && question.inputMethod !== "speech") return null;
+    if (isDrill && raw.skill !== payload.daily.skill) return null;
+    return {
+      skill: raw.skill, met: isDrill && !spokenSkill && typeof raw.met === "boolean" ? raw.met : null,
+      questionIndex: raw.questionIndex, evidence: evidence, feedback: feedback
+    };
   }
 
   // Pull the first JSON object out of a model reply (fenced / bare / embedded).
@@ -117,17 +140,20 @@
       return Promise.reject(aiError("unavailable", "AI feedback is not available on this page."));
     }
     payload = payload || {};
-    var rubric = payload.rubric === "vericant" ? "vericant" : "toefl";
+    var questions = payload.questions || [];
+    if (!questions.some(function (q) { return String(q.transcript || "").trim(); })) {
+      return Promise.reject(aiError("no_transcript", "No answer was captured for review."));
+    }
     var messages = [
-      { role: "system", content: SYSTEM_PROMPTS[rubric] },
+      { role: "system", content: systemPrompt(payload) },
       { role: "user", content: buildUserPrompt(payload) }
     ];
     return global.WetalkLLM.chat(messages, {
       temperature: 0.4,
-      max_tokens: rubric === "vericant" ? 1600 : 1000
+      max_tokens: 1200
     }).then(function (content) {
       var parsed = extractJson(content);
-      if (!parsed || !Array.isArray(parsed.questions) || !parsed.questions.length) {
+      if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length !== questions.length) {
         throw aiError("upstream", "The AI examiner returned an unexpected answer.");
       }
       return {
@@ -135,7 +161,8 @@
           if (typeof item === "string") return { feedback: item };
           return { feedback: String((item && item.feedback) || "") };
         }),
-        overall: String(parsed.overall || "")
+        overall: typeof parsed.overall === "string" ? parsed.overall.trim() : "",
+        coachObservation: readObservation(parsed.coachObservation, payload)
       };
     }, function (err) {
       // Preserve the useful platform error codes for the UI.

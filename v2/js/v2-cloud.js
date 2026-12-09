@@ -22,7 +22,8 @@
 
    Merge rule: by id. A conflict goes to the local item when it carries AI
    feedback text the remote copy lacks (the user just received feedback for
-   that session); otherwise the remote item wins. Newest startedAt first.
+   that session); otherwise the remote item wins. Daily results also keep
+   the newest self-check and any coach observation. Newest startedAt first.
 
    Everything degrades to a no-op in Preview mode (no Supabase config)
    or while signed out (the synthetic "local-..." session id), and when
@@ -202,9 +203,35 @@
 
   /* ---------- merge (pure, unit-tested) ---------- */
 
-  // Union of both lists by id, newest first. On a conflict the remote item wins
-  // unless the local copy holds AI feedback the remote one is missing (the user
-  // may have received examiner feedback after the last upload).
+  function checkedAt(item) {
+    return typeof item.skillSelfCheck === "boolean" ? (Number(item.skillSelfCheckedAt) || 0) : -1;
+  }
+
+  function mergeSession(local, remote) {
+    var preferred = hasAiFeedback(local) && !hasAiFeedback(remote) ? local : remote;
+    var other = preferred === local ? remote : local;
+    if (!preferred.dailyPlan || !other.dailyPlan) return preferred;
+
+    var newerCheck = checkedAt(other) > checkedAt(preferred);
+    var missingObservation = other.coachObservation && !preferred.coachObservation;
+    if (!newerCheck && !missingObservation) return preferred;
+
+    var merged = Object.assign({}, preferred);
+    if (newerCheck) {
+      merged.skillSelfCheck = other.skillSelfCheck;
+      merged.skillSelfCheckedAt = other.skillSelfCheckedAt;
+    }
+    if (missingObservation) merged.coachObservation = other.coachObservation;
+    var assignment = merged.dailyPlan.assignment;
+    if (global.WetalkDailyPlan && assignment) {
+      merged.dailyPlan = Object.assign({}, merged.dailyPlan, {
+        assessment: global.WetalkDailyPlan.assess(assignment, merged)
+      });
+    }
+    return merged;
+  }
+
+  // Union of both lists by id, newest first.
   function mergeLists(localList, remoteList) {
     var remoteById = {};
     var i;
@@ -229,7 +256,7 @@
       if (!match) {
         merged.push(local);
       } else {
-        merged.push(hasAiFeedback(local) && !hasAiFeedback(match) ? local : match);
+        merged.push(mergeSession(local, match));
         delete remoteById[localId];
       }
     }
@@ -255,11 +282,11 @@
 
   /* ---------- cloud reads ---------- */
 
-  function pull() {
-    if (!isEnabled()) return Promise.resolve([]);
+  function readRemote() {
+    if (!isEnabled()) return Promise.resolve(null);
     var uid = userId();
     var sb = getClient();
-    if (!sb || !uid) return Promise.resolve([]);
+    if (!sb || !uid) return Promise.resolve(null);
 
     var query;
     try {
@@ -268,13 +295,13 @@
         .order("started_at", { ascending: false });
     } catch (e) {
       log("pull could not start", e);
-      return Promise.resolve([]);
+      return Promise.resolve(null);
     }
 
     return settle(query).then(function (res) {
       if (!res || res.error) {
         log("pull failed", res && res.error);
-        return [];
+        return null;
       }
       var rows = Array.isArray(res.data) ? res.data : (res.data ? [res.data] : []);
       var items = [];
@@ -288,8 +315,12 @@
       return items;
     }).catch(function (err) {
       log("pull failed", err);
-      return [];
+      return null;
     });
+  }
+
+  function pull() {
+    return readRemote().then(function (items) { return items || []; });
   }
 
   /* ---------- cloud writes ---------- */
@@ -453,10 +484,15 @@
   // out / offline it resolves with the untouched local cache.
   function init() {
     if (!isEnabled()) return Promise.resolve(readLocal());
-    return pull().then(function (remote) {
+    return readRemote().then(function (remote) {
+      if (!remote || !isEnabled()) return readLocal();
       var merged = mergeLists(readLocal(), remote);
       writeLocal(merged);
       primeBaseline(remote);
+      var dailyChanges = merged.some(function (item) {
+        return item.dailyPlan && baseline.sigs[item.id] !== signature(item);
+      });
+      if (dailyChanges || pendingList !== null) onLocalChange(merged);
       return merged;
     }).catch(function (err) {
       log("init failed", err);
