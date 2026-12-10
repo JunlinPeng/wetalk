@@ -1008,7 +1008,9 @@
     if (document.querySelector(".preview-banner")) return;
     var banner = document.createElement("div");
     banner.className = "preview-banner";
-    banner.textContent = "Preview mode - accounts are stored in this browser";
+    var message = "Preview mode - accounts are stored in this browser";
+    if (global.WetalkLanguage) global.WetalkLanguage.setText(banner, message);
+    else banner.textContent = message;
     if (document.body.firstChild) {
       document.body.insertBefore(banner, document.body.firstChild);
     } else {

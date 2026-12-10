@@ -213,6 +213,12 @@
   function mergeSession(local, remote) {
     var preferred = hasAiFeedback(local) && !hasAiFeedback(remote) ? local : remote;
     var other = preferred === local ? remote : local;
+    if ((!preferred.trainingPlan && other.trainingPlan) || (!preferred.aiFeedback && other.aiFeedback)) {
+      preferred = Object.assign({}, preferred, {
+        trainingPlan: preferred.trainingPlan || other.trainingPlan,
+        aiFeedback: preferred.aiFeedback || other.aiFeedback
+      });
+    }
     if (!preferred.dailyPlan || !other.dailyPlan) return preferred;
 
     var newerCheck = checkedAt(other) > checkedAt(preferred);

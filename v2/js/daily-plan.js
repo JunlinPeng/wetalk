@@ -159,6 +159,19 @@
     return drill;
   }
 
+  function personalize(assignment, result) {
+    const plan = result.trainingPlan;
+    const answer = plan && answerList(result)[plan.questionIndex];
+    if (!plan || plan.skill !== assignment.skill || !answer || !wordsPresent(plan.evidence) ||
+        !String(answer.transcript || "").includes(plan.evidence) || !wordsPresent(plan.exercise) ||
+        !wordsPresent(plan.successCriterion)) return assignment;
+    // Delivery and duration have timing/self-check criteria used for progression.
+    // Personalize the rehearsal while retaining these measurable goals.
+    const spoken = plan.skill === "delivery" || plan.skill === "duration";
+    return {...assignment, instructions: plan.exercise,
+      successCriterion: spoken ? assignment.successCriterion : plan.successCriterion};
+  }
+
   function assess(assignment, result) {
     if (assignment.kind === "baseline") {
       const issue = baselineEvidenceIssue(assignment.mode, result);
@@ -256,7 +269,7 @@
     if (assignment.kind === "baseline") {
       const issue = baselineEvidenceIssue(mode, latest);
       if (issue) return {...baseline(mode, day), title: "Repeat your " + sections[mode].name, reason: issue};
-      return firstDrill(mode, day, latest, diagnose(latest));
+      return personalize(firstDrill(mode, day, latest, diagnose(latest)), latest);
     }
 
     const assessment = latest.dailyPlan.assessment || assess(assignment, latest);
@@ -264,7 +277,7 @@
       successes: assignment.successes + (assessment.success === true ? 1 : 0)};
     if (next.successes >= 2) return harder(next);
     if (assessment.success === true) next.reason = "You demonstrated this skill once. Try it on another question at the same timing.";
-    return next;
+    return personalize(next, latest);
   }
 
   global.WetalkDailyPlan = {getAssignment, assess};

@@ -13,6 +13,10 @@ Paper & Pine and dark mode uses Midnight & Mint. An open practice session update
 as soon as the setting changes. All pages use
 Times New Roman and support reduced motion and increased contrast.
 
+In the practice workspace, **Settings → App language** follows the device language
+by default. Choose English, Spanish or Simplified Chinese to set the interface
+language for this browser. Each practice session keeps its own speaking language.
+
 Visitors can draw five warm-up cards on the homepage before signing in. During
 practice, the ring around the countdown shows how much time remains. Both
 interactions follow the device’s reduced-motion setting.
@@ -30,8 +34,10 @@ attempts at the same level unlock the next challenge. Daily results and feedback
 are saved with the account's existing practice history. Free practice is available
 between assignments.
 
-Assignments use the saved results even when AI feedback is unavailable. The
-existing DeepSeek connection can add transcript-specific coaching. Selected
+Assignments use the saved results even when AI feedback is unavailable. DeepSeek V4 Pro can
+quote the learner’s answer, assess it against the section rubric and prescribe a drill
+with a measurable goal. The coach also considers up to two recent goals from the same
+section and language. Selected
 content exercises include a curated lesson when the topic matches.
 
 ## Free practice modes
@@ -145,6 +151,8 @@ See [docs/TESTING.md](docs/TESTING.md).
 
 - Live transcription and text-to-speech use the browser's Web Speech APIs
   (best in Edge/Chrome). When unavailable, a text box lets you type your answer
-  so you can still practise and get scored.
+  so you can still practise and get scored. Signed-in learners can enable DeepSeek recording
+  transcription in Settings for a visit and review each transcript before scoring.
+  Urdu continues to use browser dictation or typed answers.
 - AI feedback needs a signed-in account; the rule-based tips always remain.
 - AI quota resets on the UTC day.

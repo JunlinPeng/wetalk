@@ -24,6 +24,8 @@ const SPECS = [
   require("./specs/http.spec"),
   require("./specs/v2.spec"),
   require("./specs/preview-practice.spec"),
+  require("./specs/app-language.spec"),
+  require("./specs/ai-coach.spec"),
   require("./specs/daily-practice.spec"),
   require("./specs/daily-speech.spec"),
   require("./specs/pages.spec"),

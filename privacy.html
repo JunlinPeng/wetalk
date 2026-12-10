@@ -59,15 +59,21 @@
     <h2>What we do not collect</h2>
     <ul>
       <li>No advertising trackers, no analytics beacons, no cookies for marketing.</li>
-      <li>Your speech audio is processed in your browser and is not uploaded.</li>
       <li>We never sell or share your data with third parties for their own use.</li>
     </ul>
+
+    <h2>Speech transcription</h2>
+    <p>Your browser handles live dictation using its speech service. If you enable recording
+      transcription in Settings, Wetalk sends each finished answer through its Supabase proxy
+      to DeepSeek for transcription. Wetalk holds the recording temporarily in memory and
+      saves only the text with your practice. You can correct that text before scoring or
+      leave recording transcription off and type your response.</p>
 
     <h2>How your data is stored</h2>
     <p>
       Account and practice data lives in a Supabase-hosted database (PostgreSQL) protected by
-      row-level security: each row is readable and writable only by its owner. Text you submit
-      for AI feedback is sent to the AI provider (DeepSeek) solely to generate that feedback.
+      row-level security: each row is readable and writable only by its owner. For AI coaching, Wetalk sends your practice prompt, answer text, timing and up to two recent
+      practice goals from the same section and language to DeepSeek.
     </p>
 
     <h2>Your choices</h2>

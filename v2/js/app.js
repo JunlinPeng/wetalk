@@ -8,10 +8,23 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
+  var language = global.WetalkLanguage;
+  var t = language.text;
+  var setText = language.setText;
+
+  function messageHTML(source) {
+    return language.messageNode(source).outerHTML;
+  }
+
   function escapeHtml(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function practiceTextHTML(value, lang) {
+    return '<span lang="' + escapeHtml(lang || "en") + '">' +
+      escapeHtml(value) + '</span>';
   }
 
   function fmt(sec) {
@@ -31,7 +44,7 @@
   document.body.appendChild(toastEl);
   var toastTimer = null;
   function toast(msg) {
-    toastEl.textContent = msg;
+    setText(toastEl, msg);
     toastEl.classList.add("is-visible");
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove("is-visible"); }, 2600);
@@ -188,16 +201,16 @@
   function renderDropdown(ddId, triggerId, menuId, iconId, valueId, items, selectedCode, onSelect) {
     var menu = $(menuId);
     var sel = items.filter(function (it) { return it.code === selectedCode; })[0] || items[0];
-    $(iconId).textContent = sel.icon;
-    $(valueId).textContent = sel.name;
+    $(iconId).textContent = sel.icon || sel.flag;
+    setText($(valueId), sel.name);
 
     menu.innerHTML = "";
     items.forEach(function (item) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "dropdown__option" + (item.code === sel.code ? " is-selected" : "");
-      b.innerHTML = '<span class="opt-icon">' + item.icon + '</span><span>' +
-        escapeHtml(item.name) + '</span><span class="opt-check">✓</span>';
+      b.innerHTML = '<span class="opt-icon">' + (item.icon || item.flag) + '</span>' +
+        messageHTML(item.name) + '<span class="opt-check">✓</span>';
       b.addEventListener("click", function (e) {
         e.stopPropagation();
         closeDropdowns();
@@ -265,9 +278,9 @@
 
   function buildVericantPreview(stages) {
     return stages.map(function (s) {
-      var badge = s.followup ? ' <span class="stage-preview__followup">follow-up</span>' : "";
-      return '<div class="stage-preview"><span class="stage-preview__name">' + escapeHtml(s.section) + '</span>' +
-        '<span class="stage-preview__text">' + escapeHtml(s.text) + badge + '</span></div>';
+      var badge = s.followup ? ' <span class="stage-preview__followup">' + messageHTML("follow-up") + '</span>' : "";
+      return '<div class="stage-preview"><span class="stage-preview__name">' + messageHTML(s.section) + '</span>' +
+        '<span class="stage-preview__text">' + practiceTextHTML(s.text, "en") + badge + '</span></div>';
     }).join("");
   }
 
@@ -292,10 +305,10 @@
     textEl.classList.add("topic-text--list");
     textEl.innerHTML = buildVericantPreview(stages);
 
-    framework.innerHTML = '<div class="framework__title">Scored on the SEE rubric (0–6)</div>' +
-      '<div class="framework__body">' + V.see.map(function (c) { return escapeHtml(c.name); }).join(" · ") + '</div>' +
+    framework.innerHTML = '<div class="framework__title">' + messageHTML("Scored on the SEE rubric (0–6)") + '</div>' +
+      '<div class="framework__body">' + V.see.map(function (c) { return messageHTML(c.name); }).join(" · ") + '</div>' +
       '<div class="framework__steps">' + V.see.map(function (c) {
-        return '<span class="framework__step">' + escapeHtml(c.name) + '</span>';
+        return '<span class="framework__step">' + messageHTML(c.name) + '</span>';
       }).join("") + '</div>';
     framework.hidden = false;
 
@@ -370,10 +383,14 @@
       count++;
       if (count >= maxRolls) {
         if (mode === "toefl") {
-          textEl.innerHTML = escapeHtml(finalText).replace(/\n/g, "<br>");
+          var summary = isFocusedDrill()
+            ? language.messageNode("One question · {time} to answer", {time: fmt(state.assignment.speakSec)})
+            : language.messageNode("4 questions · each is read aloud · 45 seconds to answer");
+          textEl.innerHTML = practiceTextHTML(finalItem.topic, "en") + "<br>";
+          textEl.appendChild(summary);
           textEl.classList.add("topic-text--list");
         } else {
-          textEl.textContent = finalText;
+          textEl.innerHTML = practiceTextHTML(finalText, state.lang);
           textEl.classList.remove("topic-text--list");
         }
         textEl.classList.remove("is-rolling");
@@ -403,7 +420,6 @@
           modeLabel = "TOEFL Oral Preparation";
           promptMeta = finalItem.topic + (isFocusedDrill() ? " · One question" : " · 4 questions · 45s each");
         }
-        if (meta) meta.textContent = promptMeta;
 
         state.currentPrompt = {
           mode: mode, modeLabel: modeLabel, text: finalText, speechLang: speechLang,
@@ -414,6 +430,7 @@
           questions: mode === "toefl" ? (isFocusedDrill() ? [finalItem.questions[drillIndex(finalItem.questions.length)]] : finalItem.questions) : null,
           image: mode === "toefl" ? (finalItem.img || null) : null
         };
+        if (meta) meta.innerHTML = metadataHTML(state.currentPrompt);
         updateDailyResource(state.currentPrompt.questions ? state.currentPrompt.questions[0] : finalText);
         return;
       }
@@ -442,13 +459,13 @@
     state.isDaily = selectDaily !== false && !state.assignment.completed;
     state.currentPrompt = null;
     state.currentResult = null;
-    $("topicText").textContent = "Your topic will appear here";
+    setText($("topicText"), "Your topic will appear here");
     $("topicText").classList.add("is-placeholder");
     var focused = isFocusedDrill();
-    $("interviewText").textContent = focused ? "Your interview question will appear here" : "Your 5-section interview will appear here";
+    setText($("interviewText"), focused ? "Your interview question will appear here" : "Your 5-section interview will appear here");
     $("interviewText").classList.add("is-placeholder");
     $("interviewText").classList.remove("topic-text--list");
-    $("toeflText").textContent = focused ? "Your TOEFL question will appear here" : "Your TOEFL question set will appear here";
+    setText($("toeflText"), focused ? "Your TOEFL question will appear here" : "Your TOEFL question set will appear here");
     $("toeflText").classList.add("is-placeholder");
     $("toeflText").classList.remove("topic-text--list");
     $("topicMeta").textContent = "";
@@ -459,12 +476,12 @@
     if (mode === "interview" || mode === "toefl") {
       var prefix = mode === "interview" ? "Interview" : "Toefl";
       var heading = $("view-" + mode).querySelector(".view__header p");
-      heading.textContent = focused ? "Draw one question for today's exercise."
+      setText(heading, focused ? "Draw one question for today's exercise."
         : mode === "interview" ? "Practise the five interview sections, including follow-up questions."
-        : "Answer four questions, with up to 45 seconds for each answer.";
-      $("btn" + prefix + "Spin").textContent = focused ? "Draw a question" : mode === "interview" ? "Generate interview" : "Generate questions";
-      $("btn" + prefix + "Respin").textContent = focused ? "New question" : mode === "interview" ? "New interview" : "New set";
-      $("btn" + prefix + "Begin").textContent = focused ? "Begin exercise" : "Begin practice";
+        : "Answer four questions, with up to 45 seconds for each answer.");
+      setText($("btn" + prefix + "Spin"), focused ? "Draw a question" : mode === "interview" ? "Generate interview" : "Generate questions");
+      setText($("btn" + prefix + "Respin"), focused ? "New question" : mode === "interview" ? "New interview" : "New set");
+      setText($("btn" + prefix + "Begin"), focused ? "Begin exercise" : "Begin practice");
     }
     showView(mode);
     global.WetalkDailyView.showSection(mode, state.assignment, state.isDaily, function (daily) {
@@ -491,6 +508,8 @@
   var manualTranscript = false;
 
   function stopSession() {
+    if (session && session.recording) session.recording.cancel();
+    $("btnUseTranscript").hidden = true;
     if (session && session.tickId) { clearInterval(session.tickId); session.tickId = null; }
     cancelSpeech();
     stopRecognition();
@@ -551,11 +570,11 @@
       ttsOk: true
     };
 
-    $("practiceModeLabel").textContent = p.modeLabel;
+    setText($("practiceModeLabel"), p.modeLabel);
     var goal = $("practiceGoal");
     if (goal) {
       goal.hidden = !isFocusedDrill();
-      goal.textContent = isFocusedDrill() ? state.assignment.successCriterion : "";
+      setText(goal, isFocusedDrill() ? state.assignment.successCriterion : "");
     }
     resetTranscriptUI();
 
@@ -585,9 +604,9 @@
     $("btnStartPrep").hidden = readyToSpeak;
     $("btnStartSpeaking").hidden = !readyToSpeak;
     $("btnFinish").hidden = true;
-    $("timerPhase").textContent = "Ready";
+    setText($("timerPhase"), "Ready");
     renderTimer();
-    $("timerHint").textContent = readyToSpeak ? "Start speaking when you are ready." : "Press “Start Prep” to begin.";
+    setText($("timerHint"), readyToSpeak ? "Start speaking when you are ready." : "Press “Start Prep” to begin.");
   }
 
   function currentQuestion() {
@@ -599,9 +618,9 @@
     if (!box) return;
     var st = session && session.isSeq ? session.questions[session.qIndex] : null;
     if (st && (st.image || st.image2)) {
-      var alt = session.mode === "toefl" ? "Picture for the question" : "Picture A";
+      var alt = t(session.mode === "toefl" ? "Picture for the question" : "Picture A");
       box.innerHTML = (st.image ? '<img src="' + escapeHtml(st.image) + '" alt="' + alt + '">' : "") +
-        (st.image2 ? '<img src="' + escapeHtml(st.image2) + '" alt="Picture B">' : "");
+        (st.image2 ? '<img src="' + escapeHtml(st.image2) + '" alt="' + t("Picture B") + '">' : "");
       box.hidden = false;
     } else {
       box.innerHTML = "";
@@ -614,9 +633,11 @@
     if (session.isSeq) {
       stepEl.hidden = false;
       var st = session.questions[session.qIndex];
-      stepEl.textContent = st.section
-        ? (st.section + (st.followup ? " · Follow-up" : "") + "  ·  " + (session.qIndex + 1) + " of " + session.questions.length)
-        : ("Question " + (session.qIndex + 1) + " of " + session.questions.length + (session.topic ? " · " + session.topic : ""));
+      var progress = {index: session.qIndex + 1, total: session.questions.length};
+      var topic = session.topic;
+      setText(stepEl, () => st.section
+        ? t(st.section) + (st.followup ? " · " + t("Follow-up") : "") + "  ·  " + t("{index} of {total}", progress)
+        : t("Question {index} of {total}", progress) + (topic ? " · " + topic : ""));
     } else {
       stepEl.hidden = true;
     }
@@ -626,32 +647,32 @@
       // Never reveal the question text while it is being read aloud; only fall
       // back to showing it when text-to-speech is unavailable.
       if (session.ttsOk === false && session.questions) {
-        promptEl.innerHTML = escapeHtml(session.questions[session.qIndex].text);
+        promptEl.innerHTML = practiceTextHTML(session.questions[session.qIndex].text, "en");
       } else {
-        promptEl.textContent = "🎧 Listen to the question…";
+        setText(promptEl, "🎧 Listen to the question…");
       }
     } else {
-      promptEl.innerHTML = escapeHtml(currentQuestion()).replace(/\n/g, "<br>");
+      promptEl.innerHTML = practiceTextHTML(currentQuestion(), state.currentPrompt.lang).replace(/\n/g, "<br>");
     }
     updateFinishLabel();
   }
 
   function resetTranscriptUI() {
     manualTranscript = false;
-    $("transcriptBox").textContent = "Your spoken words will appear here as you speak.";
+    setText($("transcriptBox"), "Your spoken words will appear here as you speak.");
     $("transcriptBox").hidden = false;
     $("transcriptManual").hidden = true;
     $("transcriptManual").value = "";
-    $("transcriptStatus").textContent = "idle";
+    setText($("transcriptStatus"), "idle");
     $("transcriptStatus").classList.remove("is-listening");
   }
 
   function updateFinishLabel() {
     var btn = $("btnFinish");
     if (session.isSeq && session.qIndex < session.questions.length - 1) {
-      btn.textContent = "Next →";
+      setText(btn, "Next →");
     } else {
-      btn.textContent = "Finish";
+      setText(btn, "Finish");
     }
   }
 
@@ -671,9 +692,9 @@
     $("btnStartPrep").hidden = true;
     $("btnStartSpeaking").hidden = false;
     $("btnFinish").hidden = !!session.assignment;
-    $("timerPhase").textContent = "Prep";
-    $("timerHint").textContent = session.combined ? "Prepare, then press “Start Speaking” when ready (7:00 shared clock)."
-      : "Prepare your answer. The speaking timer starts when prep ends, or you can start early.";
+    setText($("timerPhase"), "Prep");
+    setText($("timerHint"), session.combined ? "Prepare, then press “Start Speaking” when ready (7:00 shared clock)."
+      : "Prepare your answer. The speaking timer starts when prep ends, or you can start early.");
   }
 
   function startSpeaking() {
@@ -689,8 +710,8 @@
     session.speakStart = Date.now();
     $("btnStartSpeaking").hidden = true;
     $("btnFinish").hidden = false;
-    $("timerPhase").textContent = "Speaking";
-    $("timerHint").textContent = "Speak now.";
+    setText($("timerPhase"), "Speaking");
+    setText($("timerHint"), "Speak now.");
     renderTimer();
     startRecognition();
   }
@@ -718,14 +739,14 @@
     $("btnFinish").hidden = true;
     $("btnReplay").hidden = false;
     $("recDot").hidden = true;
-    $("timerPhase").textContent = "Listening";
+    setText($("timerPhase"), "Listening");
     renderTimer();
-    $("timerHint").textContent = "The question is being read aloud — the text stays hidden.";
-    $("transcriptStatus").textContent = "waiting";
+    setText($("timerHint"), "The question is being read aloud — the text stays hidden.");
+    setText($("transcriptStatus"), "waiting");
     $("transcriptStatus").classList.remove("is-listening");
-    $("transcriptBox").textContent = isFocusedDrill() && session.prepSec > 0
+    setText($("transcriptBox"), isFocusedDrill() && session.prepSec > 0
       ? "Listen to the question. Your preparation time starts when it finishes."
-      : "The question is being read aloud. Recording starts automatically when it finishes.";
+      : "The question is being read aloud. Recording starts automatically when it finishes.");
 
     replayQuestion();
   }
@@ -740,15 +761,15 @@
     renderTimer();
 
     $("btnStartSpeaking").hidden = true;
-    if (session.ttsOk !== false) $("practicePrompt").textContent = "🎤 Answer out loud";
+    if (session.ttsOk !== false) setText($("practicePrompt"), "🎤 Answer out loud");
     $("btnReplay").hidden = true;
     $("btnFinish").hidden = false;
     $("recDot").hidden = false;
-    $("timerPhase").textContent = "Recording";
-    $("timerHint").textContent = "Wetalk is now recording — speak now.";
-    $("transcriptStatus").textContent = "listening";
+    setText($("timerPhase"), "Recording");
+    setText($("timerHint"), "Wetalk is now recording — speak now.");
+    setText($("transcriptStatus"), "listening");
     $("transcriptStatus").classList.add("is-listening");
-    $("transcriptBox").textContent = "Listening… your words will appear here.";
+    setText($("transcriptBox"), "Listening… your words will appear here.");
     beep();
     toast("Wetalk is now recording — speak now.");
     startRecognition();
@@ -763,9 +784,9 @@
       $("btnReplay").hidden = true;
       if (isFocusedDrill() && session.prepSec > 0) { prepareReadAloudAnswer(); return; }
       $("btnStartSpeaking").hidden = false;
-      $("timerPhase").textContent = "Ready";
-      $("timerHint").textContent = "Text-to-speech is unavailable — read the question above, then press “Start Speaking”.";
-      $("transcriptBox").textContent = "Read the question above, then press “Start Speaking”.";
+      setText($("timerPhase"), "Ready");
+      setText($("timerHint"), "Text-to-speech is unavailable — read the question above, then press “Start Speaking”.");
+      setText($("transcriptBox"), "Read the question above, then press “Start Speaking”.");
     }
     if (!speakQuestion(text, prepareReadAloudAnswer, showTextQuestion)) showTextQuestion();
   }
@@ -778,10 +799,10 @@
     session.running = true;
     $("btnReplay").hidden = true;
     $("btnStartSpeaking").hidden = false;
-    $("timerPhase").textContent = "Prep";
-    $("timerHint").textContent = "Prepare your answer. The speaking timer starts when prep ends, or you can start early.";
-    $("practicePrompt").textContent = currentQuestion();
-    $("transcriptBox").textContent = "Your answer starts when the preparation timer ends.";
+    setText($("timerPhase"), "Prep");
+    setText($("timerHint"), "Prepare your answer. The speaking timer starts when prep ends, or you can start early.");
+    $("practicePrompt").innerHTML = practiceTextHTML(currentQuestion(), state.currentPrompt.lang);
+    setText($("transcriptBox"), "Your answer starts when the preparation timer ends.");
     startTicker();
     renderTimer();
   }
@@ -802,8 +823,8 @@
         session.running = false;
         session.phase = "ready";
         stopTicker();
-        $("timerPhase").textContent = "Ready";
-        $("timerHint").textContent = "Prep done — press “Start Speaking”.";
+        setText($("timerPhase"), "Ready");
+        setText($("timerHint"), "Prep done — press “Start Speaking”.");
       } else if (session.phase === "speaking" && session.remaining <= 0) {
         completeQuestion();
         return;
@@ -813,7 +834,7 @@
   }
 
   function renderTimer() {
-    var t = $("timerTime");
+    var clock = $("timerTime");
     var speakingClock = session.phase === "speaking" ||
       (session.phase === "listening" && !(isFocusedDrill() && session.prepSec > 0)) ||
       (session.phase === "ready" && !session.prepSec);
@@ -822,25 +843,25 @@
     if (session.combined && remaining <= 0 && session.grace > 0) {
       duration = session.grace;
       remaining += duration;
-      if ($("timerPhase").textContent !== "Grace") {
-        $("timerPhase").textContent = "Grace";
-        $("timerHint").textContent = "Finish your answer before the grace period ends.";
+      if ($("timerPhase").textContent !== t("Grace")) {
+        setText($("timerPhase"), "Grace");
+        setText($("timerHint"), "Finish your answer before the grace period ends.");
       }
     }
     var seconds = Math.max(0, Math.ceil(remaining));
     var label = fmt(seconds);
-    if (t.textContent !== label) t.textContent = label;
+    if (clock.textContent !== label) clock.textContent = label;
     var remainingFraction = duration ? Math.min(1, seconds / duration) : 0;
     var arc = $("timerArc");
     arc.style.strokeDashoffset = String(100 * (1 - remainingFraction));
     arc.classList.toggle("is-running", session.running);
     var timed = session.phase !== "idle" && session.phase !== "listening";
-    t.classList.toggle("is-critical", timed && seconds <= 10);
-    t.classList.toggle("is-warning", timed && seconds > 10 && seconds <= 30);
+    clock.classList.toggle("is-critical", timed && seconds <= 10);
+    clock.classList.toggle("is-warning", timed && seconds > 10 && seconds <= 30);
   }
 
   function completeQuestion() {
-    if (!session || session.phase === "finished") return;
+    if (!session || ["finished", "transcribing", "review"].includes(session.phase)) return;
     if (session.assignment && session.phase !== "speaking") return;
     var finishedEarly = session.remaining > 0 && session.speakStart > 0;
     session.phase = "finished";
@@ -853,12 +874,50 @@
     session.totalSpeakSec += speakSec;
     stopRecognition();
 
-    var text = getTranscript();
     session.earlyFinishes[session.qIndex] = finishedEarly;
-    session.inputMethods[session.qIndex] = manualTranscript ? "typed" : "speech";
+    session.speakSecs[session.qIndex] = speakSec;
+    if (session.recording) {
+      reviewRecording(session);
+      return;
+    }
+    acceptAnswer(getTranscript(), manualTranscript ? "typed" : "speech");
+  }
+
+  async function reviewRecording(round) {
+    round.phase = "transcribing";
+    $("btnFinish").hidden = true;
+    setText($("timerPhase"), "Transcribing");
+    setText($("timerHint"), "Your answer is complete. Preparing your transcript…");
+    setText($("transcriptStatus"), "Transcribing");
+    const pieces = [];
+    let failed = false;
+    try {
+      await round.recording.finish(part => {
+        pieces.push(part);
+        $("transcriptBox").textContent = pieces.join(" ");
+      });
+    } catch (_) { failed = true; }
+    if (session !== round || round.phase !== "transcribing") return;
+    round.recording = null;
+    round.phase = "review";
+    round.recordedText = pieces.join(" ").trim();
+    $("transcriptManual").value = round.recordedText;
+    $("transcriptBox").hidden = true;
+    $("transcriptManual").hidden = false;
+    $("btnUseTranscript").hidden = false;
+    setText($("timerPhase"), "Review");
+    setText($("transcriptStatus"), "Review");
+    setText($("timerHint"), failed || !round.recordedText
+      ? "Transcription was incomplete. Type or correct your answer before continuing."
+      : "Check the transcript and correct any words the microphone missed.");
+    $("transcriptManual").focus();
+  }
+
+  function acceptAnswer(text, inputMethod) {
+    session.phase = "finished";
+    session.inputMethods[session.qIndex] = inputMethod;
     if (session.isSeq) {
       session.transcripts[session.qIndex] = text;
-      session.speakSecs[session.qIndex] = speakSec;
       if (session.qIndex < session.questions.length - 1) {
         session.qIndex++;
         var next = session.questions[session.qIndex];
@@ -879,9 +938,9 @@
         $("btnStartPrep").hidden = false;
         $("btnStartSpeaking").hidden = true;
         $("btnFinish").hidden = true;
-        $("timerPhase").textContent = "Ready";
+        setText($("timerPhase"), "Ready");
         renderTimer();
-        $("timerHint").textContent = "Press “Start Prep” to begin.";
+        setText($("timerHint"), "Press “Start Prep” to begin.");
         return;
       }
       text = session.transcripts.join(" ").trim();
@@ -919,7 +978,7 @@
         else interim += e.results[i][0].transcript;
       }
       session.interim = interim;
-      $("transcriptBox").textContent = session.transcript + interim;
+      $("transcriptBox").innerHTML = practiceTextHTML(session.transcript + interim, state.currentPrompt.lang);
     };
     r.onerror = function (ev) {
       if (recognition !== r) return;
@@ -955,11 +1014,36 @@
   }
 
   function startRecognition() {
+    if ($("cloudSpeech").checked && state.currentPrompt.lang === "ur") {
+      toast("Urdu uses browser transcription for this answer.");
+    }
+    if ($("cloudSpeech").checked && global.WetalkSpeech.available() && state.currentPrompt.lang !== "ur") {
+      const round = session;
+      const recording = global.WetalkSpeech.record();
+      round.recording = recording;
+      setText($("transcriptBox"), "Waiting for microphone access…");
+      setText($("transcriptStatus"), "waiting");
+      recording.ready.then(function () {
+        if (session !== round || round.phase !== "speaking" || round.recording !== recording) return;
+        setText($("transcriptBox"), "Recording your answer. Your transcript will appear when you finish.");
+        setText($("transcriptStatus"), "Recording");
+      }).catch(function () {
+        if (session !== round || round.phase !== "speaking" || round.recording !== recording) return;
+        round.recording = null;
+        toast("Cloud recording could not start. Continue with live transcription or type your answer.");
+        startBrowserRecognition();
+      });
+      return;
+    }
+    startBrowserRecognition();
+  }
+
+  function startBrowserRecognition() {
     recognitionRetries = 0;
     recognition = buildRecognition();
     if (!recognition) { enableManualTranscript(); return; }
     try { recognition.start(); } catch (e) { enableManualTranscript(); return; }
-    $("transcriptStatus").textContent = "listening";
+    setText($("transcriptStatus"), "listening");
     $("transcriptStatus").classList.add("is-listening");
   }
 
@@ -969,7 +1053,7 @@
     if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
     recognitionRetries = 0;
     var st = $("transcriptStatus");
-    if (st) { st.textContent = "idle"; st.classList.remove("is-listening"); }
+    if (st) { setText(st, "idle"); st.classList.remove("is-listening"); }
   }
 
   function enableManualTranscript() {
@@ -980,7 +1064,7 @@
     $("transcriptBox").hidden = true;
     $("transcriptManual").hidden = false;
     var st = $("transcriptStatus");
-    st.textContent = "type your answer";
+    setText(st, "type your answer");
     st.classList.remove("is-listening");
   }
 
@@ -1381,11 +1465,34 @@
     renderResults();
   }
 
+  function metadataHTML(prompt) {
+    // Earlier saved sessions store their display metadata as English text.
+    var parts = String(prompt.meta).split(" · ");
+    return parts.map(function (part, i) {
+      if (i === 0 && prompt.mode === "toefl") return escapeHtml(part);
+      if (i === 0 && prompt.mode === "impromptu") {
+        var lang = global.WETALK_LANGUAGES.find(function (item) { return item.code === prompt.lang; });
+        if (lang && part === lang.flag + " " + lang.name) return lang.flag + " " + messageHTML(lang.name);
+      }
+      return messageHTML(part);
+    }).join(" · ");
+  }
+
+  function resultTitleHTML(result) {
+    if (result.mode === "interview" && result.title === "Vericant Interview (5 sections)") return messageHTML(result.title);
+    return practiceTextHTML(result.title, result.lang).replace(/\n/g, "<br>");
+  }
+
+  function questionLabelHTML(q, index) {
+    if (!q.label) return messageHTML("Question") + " " + (index + 1);
+    return String(q.label).split(" · ").map(messageHTML).join(" · ");
+  }
+
   function buildScoreRowsHTML(scores, criteria, maxScore) {
     return criteria.map(function (c) {
       var s = scores[c.key];
       var pct = Math.round((s / maxScore) * 100);
-      return '<div class="score-row"><div class="score-row__name">' + escapeHtml(c.name) + '</div>' +
+      return '<div class="score-row"><div class="score-row__name">' + messageHTML(c.name) + '</div>' +
         '<div class="score-row__track"><div class="score-row__fill" data-w="' + pct + '"></div></div>' +
         '<div class="score-row__val">' + fmtScore(s, maxScore) + '</div></div>';
     }).join("");
@@ -1394,7 +1501,7 @@
   function tipHTML(t) {
     var icon = t.key === "note" ? "⚠️" : (t.score <= 3 ? "🌱" : "✅");
     return '<div class="tip"><span class="tip__icon">' + icon + '</span><span><strong>' +
-      escapeHtml(t.name) + ':</strong> ' + escapeHtml(t.text) + '</span></div>';
+      messageHTML(t.name) + ':</strong> ' + messageHTML(t.text) + '</span></div>';
   }
 
   function animateScoreRows(root) {
@@ -1429,6 +1536,28 @@
     }
   }
 
+  function showCoachPlan(panel, result) {
+    panel.replaceChildren();
+    panel.hidden = !result.trainingPlan && !result.aiFeedback;
+    function line(tag, value) {
+      const node = document.createElement(tag);
+      node.textContent = value;
+      panel.appendChild(node);
+      return node;
+    }
+    if (result.aiFeedback) {
+      setText(line("h3", ""), "AI speech feedback");
+      line("p", result.aiFeedback);
+    }
+    if (!result.trainingPlan) return;
+    const plan = result.trainingPlan;
+    setText(line("h3", ""), "Your next practice drill");
+    line("blockquote", plan.evidence);
+    line("p", plan.exercise);
+    setText(line("h3", ""), "What to aim for");
+    line("p", plan.successCriterion);
+  }
+
   function showDailyFeedback(panelId, result) {
     global.WetalkDailyView.showResult(panelId, result, getHistory(), function (met) {
       var history = getHistory();
@@ -1457,7 +1586,6 @@
 
   function completeDailyPlan(result) {
     var assignment = session.assignment;
-    if (!assignment) return;
     result.startedAt = session.startedAt;
     result.inputMethod = session.inputMethods.indexOf("typed") >= 0 ? "typed" : "speech";
     result.finishedEarly = session.earlyFinishes[0];
@@ -1467,6 +1595,7 @@
       question.prepSec = session.questions[i].prep;
       question.speakSec = session.questions[i].speak;
     });
+    if (!assignment) return;
     // If another tab completed this assignment, keep this answer as extra practice.
     var completed = getHistory().some(function (item) {
       var other = item.dailyPlan && item.dailyPlan.assignment;
@@ -1494,26 +1623,30 @@
     var isToefl = r.mode === "toefl";
     var band = maxScore === 6 ? seeBand(r.scores.overall) : "";
 
-    $("resultsPrompt").innerHTML = escapeHtml(r.title).replace(/\n/g, "<br>");
+    $("resultsPrompt").innerHTML = resultTitleHTML(r);
     $("overallBadge").textContent = fmtScore(r.scores.overall, maxScore);
     var overallLabelEl = $("overallLabel");
-    if (overallLabelEl) overallLabelEl.textContent = band ? "Overall score (SEE, 0–6) · " + band : "Overall score";
-    $("overallMeta").textContent = r.modeLabel + " · answer time ~" + r.stats.duration + "s · " +
-      r.stats.wordCount + " words · " + r.stats.wpm + " wpm" +
-      (r.stats.fillers ? " · " + r.stats.fillers + " filler words" : "") +
-      (maxScore === 6 ? " · SEE scale (0–6)" : "") +
-      (isToefl ? " · TOEFL rubric (1–5, 0.5 steps)" : "");
+    if (overallLabelEl) setText(overallLabelEl, () => band ? t("Estimated practice score (SEE, 0–6)") + " · " + t(band) : t("Estimated practice score"));
+    setText($("overallMeta"), () => [
+      t(r.modeLabel),
+      t("answer time ~{seconds}s", {seconds: r.stats.duration}),
+      t("{count} words", {count: r.stats.wordCount}),
+      t("{pace} wpm", {pace: r.stats.wpm}),
+      r.stats.fillers && t("{count} filler words", {count: r.stats.fillers}),
+      maxScore === 6 && t("SEE scale (0–6)"),
+      isToefl && t("TOEFL rubric (1–5, 0.5 steps)")
+    ].filter(Boolean).join(" · "));
 
     var aiOverallEl = $("aiOverall");
     if (aiOverallEl) {
       if (r.aiOverall) {
         aiOverallEl.className = "ai-overall";
-        aiOverallEl.innerHTML = '<div class="ai-overall__title">🤖 AI Examiner — Overall</div>' +
+        aiOverallEl.innerHTML = '<div class="ai-overall__title">' + messageHTML("🤖 AI Examiner — Overall") + '</div>' +
           '<div class="ai-overall__body">' + escapeHtml(r.aiOverall) + '</div>';
         aiOverallEl.hidden = false;
-      } else if (isMulti || r.dailyPlan) {
+      } else if (r.transcript) {
         aiOverallEl.className = "ai-overall is-loading";
-        aiOverallEl.textContent = "Generating AI examiner summary…";
+        setText(aiOverallEl, "Generating AI examiner summary…");
         aiOverallEl.hidden = false;
       } else {
         aiOverallEl.className = "ai-overall";
@@ -1530,19 +1663,19 @@
         var aiBlock = "";
         if (isMulti) {
           aiBlock = q.aiFeedback
-            ? '<div class="qcard__ai"><div class="qcard__ai-title">🤖 AI Feedback</div>' +
+            ? '<div class="qcard__ai"><div class="qcard__ai-title">' + messageHTML("🤖 AI Feedback") + '</div>' +
               '<div class="qcard__ai-body">' + escapeHtml(q.aiFeedback) + '</div></div>'
-            : '<div class="qcard__ai is-loading" id="ai-q-' + i + '">Generating AI feedback…</div>';
+            : '<div class="qcard__ai is-loading" id="ai-q-' + i + '">' + messageHTML("Generating AI feedback…") + '</div>';
         }
         return '<div class="qcard">' +
           '<div class="qcard__head">' +
-            '<span class="qcard__num">' + escapeHtml(q.label || ("Question " + (i + 1))) + '</span>' +
+            '<span class="qcard__num">' + questionLabelHTML(q, i) + '</span>' +
             '<span class="qcard__score">' + fmtScore(q.scores.overall, maxScore) + ' / ' + maxScore + '</span>' +
           '</div>' +
-          '<div class="qcard__prompt">' + escapeHtml(q.q) + '</div>' +
+          '<div class="qcard__prompt">' + practiceTextHTML(q.q, r.lang) + '</div>' +
           '<div class="scores">' + buildScoreRowsHTML(q.scores, criteria, maxScore) + '</div>' +
           '<div class="tips">' + (q.tips || []).map(tipHTML).join("") + '</div>' +
-          '<div class="qcard__transcript"><strong>Your answer:</strong> ' + escapeHtml(q.transcript || "(no answer captured)") + '</div>' +
+          '<div class="qcard__transcript"><strong>' + messageHTML("Your answer:") + '</strong> ' + (q.transcript ? practiceTextHTML(q.transcript, r.lang) : messageHTML("(no answer captured)")) + '</div>' +
           aiBlock +
         '</div>';
       }).join("");
@@ -1554,14 +1687,16 @@
 
     var wrap = $("resultsTranscriptWrap");
     if (wrap) wrap.hidden = isMulti;
-    $("resultsTranscript").textContent = r.transcript || "(no transcript captured)";
+    if (r.transcript) $("resultsTranscript").innerHTML = practiceTextHTML(r.transcript, r.lang);
+    else setText($("resultsTranscript"), "(no transcript captured)");
 
     animateScoreRows($("view-results"));
     showView("results");
     showDailyFeedback("dailyResult", r);
-    $("btnSave").textContent = r.dailyPlan && getHistory().some(function (item) { return item.id === r.id; })
-      ? "View saved session" : "Save to My Work";
-    if ((isMulti || r.dailyPlan) && !r.aiOverall) requestAiFeedback(r);
+    showCoachPlan($("resultCoachPlan"), r);
+    setText($("btnSave"), r.dailyPlan && getHistory().some(function (item) { return item.id === r.id; })
+      ? "View saved session" : "Save to My Work");
+    if (r.transcript && !r.aiOverall) requestAiFeedback(r);
   }
 
   // Share the finished result: native share sheet where available, clipboard
@@ -1572,10 +1707,11 @@
     var maxScore = r.scores.max || 5;
     var title = String(r.title || "").replace(/\s+/g, " ").trim();
     if (title.length > 80) title = title.slice(0, 77) + "...";
-    var text = "I scored " + fmtScore(r.scores.overall, maxScore) + "/" + maxScore +
-      " on " + (r.modeLabel || "a practice round") +
-      (title ? ' - "' + title + '"' : "") +
-      ". Practice free at Wetalk:";
+    var text = t("I scored {score} on {mode}{topic}. Practice free at Wetalk:", {
+      score: fmtScore(r.scores.overall, maxScore) + "/" + maxScore,
+      mode: t(r.modeLabel || "a practice round"),
+      topic: title ? ' - "' + title + '"' : ""
+    });
     var url = "https://junlinpeng.github.io/wetalk/";
     if (navigator.share) {
       navigator.share({ text: text, url: url }).catch(function () { /* user cancelled */ });
@@ -1601,14 +1737,17 @@
       var platform = !!(global.WetalkLLM && WetalkLLM.isPlatformMode && WetalkLLM.isPlatformMode());
       var personal = !!(global.WetalkLLM && WetalkLLM.hasPersonalKey && WetalkLLM.hasPersonalKey());
       if (platform) {
-        status.textContent = "AI feedback is included with your account. " +
-          (WetalkLLM.quotaSummary ? WetalkLLM.quotaSummary() : "");
+        var quota = WetalkLLM.getQuota();
+        setText(status, "AI feedback is included with your account. {remaining} of {limit} requests left today", {
+          remaining: quota.remaining == null ? quota.limit : quota.remaining, limit: quota.limit
+        });
       } else if (personal) {
-        status.textContent = "AI feedback is using the API key saved on this device.";
+        setText(status, "AI feedback is using the API key saved on this device.");
       } else {
-        status.textContent = "AI feedback is unavailable right now - the rule-based coaching tips still work.";
+        setText(status, "AI feedback is unavailable right now - the rule-based coaching tips still work.");
       }
     }
+    $("cloudSpeechOption").hidden = !global.WetalkSpeech.available();
     var dialog = $("settingsModal");
     dialog.hidden = false;
     dialog.showModal();
@@ -1619,7 +1758,6 @@
     if (!result || result.aiOverall) return;
     var assignment = result.dailyPlan && result.dailyPlan.assignment;
     var answers = result.questions && result.questions.length ? result.questions : [result];
-    if (!assignment && !result.questions) return;
     var questions = answers.map(function (q) {
       return {
         prompt: q.q || result.title, label: q.label, transcript: q.transcript,
@@ -1630,9 +1768,12 @@
       applyAiFeedback(result, { error: "unavailable" });
       return;
     }
+    const recent = getHistory().filter(item => item.id !== result.id && item.mode === result.mode &&
+      item.lang === result.lang && item.startedAt < result.startedAt).slice(0, 2);
     global.WetalkV2AI.requestFeedback({
       rubric: result.mode === "interview" ? "vericant" : result.mode,
       daily: assignment,
+      recent: recent,
       lang: result.lang,
       topic: result.title || "",
       questions: questions
@@ -1661,10 +1802,14 @@
           : "AI feedback is unavailable right now (network or AI error). The rule-based tips above still apply.";
       (result.questions || []).forEach(function (q, i) {
         var el = $("ai-q-" + i);
-        if (el) { el.className = "qcard__ai qcard__note"; el.textContent = reason; }
+        if (el) { el.className = "qcard__ai qcard__note"; setText(el, reason); }
       });
       var failOv = $("aiOverall");
-      if (failOv) { failOv.className = "ai-overall"; failOv.hidden = true; }
+      if (failOv) {
+        failOv.className = "ai-overall";
+        failOv.hidden = !!result.questions;
+        if (!failOv.hidden) setText(failOv, reason);
+      }
       if (code === "quota_exceeded") toast("Daily AI limit reached - using rule-based tips.");
       return;
     }
@@ -1677,14 +1822,16 @@
       if (!el) return;
       if (!text) {
         el.className = "qcard__ai qcard__note";
-        el.textContent = "No AI feedback was returned for this question. The rule-based tips above still apply.";
+        setText(el, "No AI feedback was returned for this question. The rule-based tips above still apply.");
         return;
       }
       el.className = "qcard__ai";
-      el.innerHTML = '<div class="qcard__ai-title">🤖 AI Feedback</div>' +
+      el.innerHTML = '<div class="qcard__ai-title">' + messageHTML("🤖 AI Feedback") + '</div>' +
         '<div class="qcard__ai-body">' + escapeHtml(text) + '</div>';
     });
     if (data.overall) result.aiOverall = data.overall;
+    if (data.trainingPlan) result.trainingPlan = data.trainingPlan;
+    if (!result.questions && qs[0]) result.aiFeedback = qs[0].feedback;
     var stored = getHistory();
     var index = stored.findIndex(function (item) { return item && item.id === result.id; });
     if (index >= 0 && typeof stored[index].skillSelfCheck === "boolean" &&
@@ -1698,10 +1845,11 @@
       refreshDailyAssessment(result);
     }
     if (isCurrent) {
+      showCoachPlan($("resultCoachPlan"), result);
       var ov = $("aiOverall");
       if (ov && data.overall) {
         ov.className = "ai-overall";
-        ov.innerHTML = '<div class="ai-overall__title">🤖 AI Examiner — Overall</div>' +
+        ov.innerHTML = '<div class="ai-overall__title">' + messageHTML("🤖 AI Examiner — Overall") + '</div>' +
           '<div class="ai-overall__body">' + escapeHtml(data.overall) + '</div>';
         ov.hidden = false;
       } else if (ov) {
@@ -1744,7 +1892,8 @@
     var list = getHistory();
     var el = $("historyList");
     if (!list.length) {
-      el.innerHTML = '<div class="sidebar__empty">No practice yet.<br />Start your first session.</div>';
+      el.innerHTML = '<div class="sidebar__empty">' + messageHTML("No practice yet.") + '<br>' +
+        messageHTML("Start your first session.") + '</div>';
       return;
     }
     el.innerHTML = "";
@@ -1756,9 +1905,9 @@
       var score = item.scores && item.scores.overall != null ? item.scores.overall : null;
       b.innerHTML = '<span class="history-item__icon">' + icon + '</span>' +
         '<span class="history-item__body">' +
-          '<span class="history-item__title">' + escapeHtml(item.title) + '</span>' +
+          '<span class="history-item__title">' + resultTitleHTML(item) + '</span>' +
           '<span class="history-item__meta">' +
-            '<span>' + (MODE_NAME[item.mode] || item.mode) + '</span>' +
+            '<span>' + escapeHtml(t(MODE_NAME[item.mode] || item.mode)) + '</span>' +
             '<span>' + formatDate(item.startedAt) + '</span>' +
             (score != null ? '<span class="history-item__score">' + fmtScore(score, item.scores.max || 5) + '/' + (item.scores.max || 5) + '</span>' : '') +
           '</span>' +
@@ -1772,9 +1921,9 @@
     var d = new Date(ms);
     var now = new Date();
     var sameDay = d.toDateString() === now.toDateString();
-    var hm = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    if (sameDay) return "Today " + hm;
-    var md = d.toLocaleDateString([], { month: "short", day: "numeric" });
+    var hm = d.toLocaleTimeString(language.locale, { hour: "2-digit", minute: "2-digit" });
+    if (sameDay) return t("Today {time}", {time: hm});
+    var md = d.toLocaleDateString(language.locale, { month: "short", day: "numeric" });
     return md + " " + hm;
   }
 
@@ -1784,31 +1933,31 @@
     if (!item) return;
     state.viewHistoryId = id;
     showView("history");
-    $("historyTitle").innerHTML = escapeHtml(item.title).replace(/\n/g, "<br>");
-    $("historySub").textContent = item.modeLabel + " · " + formatDate(item.startedAt);
+    $("historyTitle").innerHTML = resultTitleHTML(item);
+    setText($("historySub"), () => t(item.modeLabel) + " · " + formatDate(item.startedAt));
 
     var detail = $("historyDetail");
     var rows = '<div class="history-meta-card">';
-    if (item.meta) rows += '<div class="hm-row"><span class="hm-k">Settings</span><span class="hm-v">' + escapeHtml(item.meta) + '</span></div>';
-    rows += '<div class="hm-row"><span class="hm-k">Duration</span><span class="hm-v">~' + item.stats.duration + 's</span></div>';
-    rows += '<div class="hm-row"><span class="hm-k">Words</span><span class="hm-v">' + item.stats.wordCount + '</span></div>';
-    rows += '<div class="hm-row"><span class="hm-k">Pace</span><span class="hm-v">' + item.stats.wpm + ' wpm</span></div>';
+    if (item.meta) rows += '<div class="hm-row"><span class="hm-k">' + messageHTML("Settings") + '</span><span class="hm-v">' + metadataHTML(item) + '</span></div>';
+    rows += '<div class="hm-row"><span class="hm-k">' + messageHTML("Duration") + '</span><span class="hm-v">~' + item.stats.duration + messageHTML("s") + '</span></div>';
+    rows += '<div class="hm-row"><span class="hm-k">' + messageHTML("Words") + '</span><span class="hm-v">' + item.stats.wordCount + '</span></div>';
+    rows += '<div class="hm-row"><span class="hm-k">' + messageHTML("Pace") + '</span><span class="hm-v">' + item.stats.wpm + ' ' + messageHTML("wpm") + '</span></div>';
     rows += '</div>';
 
     var maxScore = (item.scores && item.scores.max) || 5;
     var criteria = item.criteria || global.WETALK_CRITERIA;
     var band = maxScore === 6 ? seeBand(item.scores.overall) : "";
     var overall = '<div class="overall"><div class="overall__badge">' + fmtScore(item.scores.overall, maxScore) + '</div>' +
-      '<div class="overall__label">Overall score (' + (maxScore === 6 ? "SEE, 0–6" : "1–5") + ')' + (band ? ' · ' + band : '') + '</div></div>';
+      '<div class="overall__label">' + messageHTML("Estimated practice score") + ' (' + (maxScore === 6 ? "SEE, 0–6" : "1–5") + ')' + (band ? ' · ' + messageHTML(band) : '') + '</div></div>';
     var aiOverall = item.aiOverall
-      ? '<div class="ai-overall"><div class="ai-overall__title">🤖 AI Examiner — Overall</div>' +
+      ? '<div class="ai-overall"><div class="ai-overall__title">' + messageHTML("🤖 AI Examiner — Overall") + '</div>' +
         '<div class="ai-overall__body">' + escapeHtml(item.aiOverall) + '</div></div>'
       : "";
 
     var scores = '<div class="scores">' + buildScoreRowsHTML(item.scores, criteria, maxScore) + '</div>';
 
     var tips = item.tips && item.tips.length
-      ? '<div class="tips"><div class="tips__title">Coaching tips</div>' + item.tips.map(tipHTML).join("") + '</div>'
+      ? '<div class="tips"><div class="tips__title">' + messageHTML("Coaching tips") + '</div>' + item.tips.map(tipHTML).join("") + '</div>'
       : "";
 
     var questions = "";
@@ -1816,26 +1965,27 @@
     if (item.questions && item.questions.length) {
       questions = '<div class="questions">' + item.questions.map(function (q, i) {
         var aiBlock = q.aiFeedback
-          ? '<div class="qcard__ai"><div class="qcard__ai-title">🤖 AI Feedback</div>' +
+          ? '<div class="qcard__ai"><div class="qcard__ai-title">' + messageHTML("🤖 AI Feedback") + '</div>' +
             '<div class="qcard__ai-body">' + escapeHtml(q.aiFeedback) + '</div></div>'
           : "";
         return '<div class="qcard">' +
-          '<div class="qcard__head"><span class="qcard__num">' + escapeHtml(q.label || ("Question " + (i + 1))) + '</span>' +
+          '<div class="qcard__head"><span class="qcard__num">' + questionLabelHTML(q, i) + '</span>' +
           '<span class="qcard__score">' + fmtScore(q.scores.overall, maxScore) + ' / ' + maxScore + '</span></div>' +
-          '<div class="qcard__prompt">' + escapeHtml(q.q) + '</div>' +
+          '<div class="qcard__prompt">' + practiceTextHTML(q.q, item.lang) + '</div>' +
           '<div class="scores">' + buildScoreRowsHTML(q.scores, criteria, maxScore) + '</div>' +
           '<div class="tips">' + (q.tips || []).map(tipHTML).join("") + '</div>' +
-          '<div class="qcard__transcript"><strong>Your answer:</strong> ' + escapeHtml(q.transcript || "(no answer captured)") + '</div>' +
+          '<div class="qcard__transcript"><strong>' + messageHTML("Your answer:") + '</strong> ' + (q.transcript ? practiceTextHTML(q.transcript, item.lang) : messageHTML("(no answer captured)")) + '</div>' +
           aiBlock +
         '</div>';
       }).join("") + '</div>';
     } else {
-      transcript = '<div class="results__transcript"><div class="transcript__title">Your transcript</div>' +
-        '<div class="transcript__box transcript__box--readonly">' + escapeHtml(item.transcript || "(no transcript)") + '</div></div>';
+      transcript = '<div class="results__transcript"><div class="transcript__title">' + messageHTML("Your transcript") + '</div>' +
+        '<div class="transcript__box transcript__box--readonly">' + (item.transcript ? practiceTextHTML(item.transcript, item.lang) : messageHTML("(no transcript)")) + '</div></div>';
     }
 
     detail.innerHTML = rows + overall + aiOverall + scores + tips + questions + transcript;
     showDailyFeedback("dailyHistory", item);
+    showCoachPlan($("historyCoachPlan"), item);
     animateScoreRows(detail);
     renderHistory();
   }
@@ -1860,6 +2010,10 @@
 
   // ---------------- Wiring ----------------
   function wire() {
+    global.addEventListener("wetalk-languagechange", function () {
+      renderHistory();
+      if (session && state.mode === "practice") renderPracticeImages();
+    });
     global.addEventListener("storage", function (event) {
       if (!event.key || event.key.indexOf("wetalk.v2.history.") === 0) {
         renderHistory();
@@ -1887,6 +2041,12 @@
 
     $("btnStartPrep").addEventListener("click", startPrep);
     $("btnStartSpeaking").addEventListener("click", startSpeaking);
+    $("btnUseTranscript").addEventListener("click", function () {
+      if (!session || session.phase !== "review") return;
+      const text = $("transcriptManual").value.trim();
+      $("btnUseTranscript").hidden = true;
+      acceptAnswer(text, text && text === session.recordedText ? "speech" : "typed");
+    });
     $("btnFinish").addEventListener("click", completeQuestion);
     $("btnReplay").addEventListener("click", replayQuestion);
 
@@ -1924,7 +2084,7 @@
     });
     $("btnClearHistory").addEventListener("click", function () {
       if (!getHistory().length) { toast("No history to clear."); return; }
-      if (confirm("Clear all previous work? This cannot be undone.")) {
+      if (confirm(t("Clear all previous work? This cannot be undone."))) {
         if (!saveHistory([])) { toast("Could not clear history."); return; }
         state.viewHistoryId = null;
         if (state.mode === "history") goHome();

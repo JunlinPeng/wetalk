@@ -228,36 +228,31 @@
   /* ---------- request builders ---------- */
 
   function platformChat(messages, opts) {
+    var payload = {
+      messages: messages,
+      temperature: clampNumber(opts.temperature, 0.7, 0, PROXY_MAX_TEMPERATURE),
+      max_tokens: Math.round(clampNumber(opts.max_tokens, PROXY_MAX_TOKENS, 1, PROXY_MAX_TOKENS))
+    };
+    if (opts.format === "json") payload.format = "json";
+    return platformRequest(JSON.stringify(payload), "application/json");
+  }
+
+  function platformRequest(body, contentType, signal) {
     if (!isPlatformAvailable()) {
       return Promise.reject(aiError("unavailable", "The included AI is not available - sign in first."));
     }
-
-    var tokenPromise;
-    try {
-      tokenPromise = Promise.resolve(global.WetalkAuth.getAccessToken());
-    } catch (e) {
-      tokenPromise = Promise.reject(e);
-    }
-
-    return tokenPromise.then(function (token) {
+    return Promise.resolve().then(function () {
+      return global.WetalkAuth.getAccessToken();
+    }).then(function (token) {
       if (!token) throw aiError("unauthorized", "Your session expired - sign in again to use the included AI.");
-
-      var payload = {
-        messages: messages,
-        temperature: clampNumber(opts.temperature, 0.7, 0, PROXY_MAX_TEMPERATURE),
-        max_tokens: Math.round(clampNumber(opts.max_tokens, PROXY_MAX_TOKENS, 1, PROXY_MAX_TOKENS))
-      };
-      var headers = {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + token
-      };
+      var headers = { "Content-Type": contentType, "Authorization": "Bearer " + token };
       var key = anonKey();
       if (key) headers.apikey = key;
 
       return fetch(proxyUrl(), {
         method: "POST",
         headers: headers,
-        body: JSON.stringify(payload)
+        body: body, signal: signal
       });
     }).then(function (res) {
       return res.text().then(function (text) {
@@ -438,6 +433,7 @@
     // platform mode + quota
     isPlatformAvailable: isPlatformAvailable,
     isPlatformMode: isPlatformMode,
+    transcribe: function (wav, signal) { return platformRequest(wav, "audio/wav", signal); },
     getQuota: getQuota,
     getRemainingQuota: getRemainingQuota,
     quotaLimit: quotaLimit,

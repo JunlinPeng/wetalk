@@ -5,6 +5,7 @@
 //   Authorization: Bearer <Supabase user access token>
 //   apikey:        <public anon key>
 //   body:          { messages: [{role, content}], temperature?, max_tokens? }
+//   or:            audio/wav (mono, 16 kHz, 16-bit PCM, up to 120 seconds)
 //   response:      { content: string, remaining: number, limit: number }
 //   errors:        { error: "quota_exceeded" | "no_key" | "upstream" | "bad_request" | "unauthorized" }
 //
@@ -30,7 +31,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 
 const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
-const DEEPSEEK_MODEL = "deepseek-chat";
+const DEEPSEEK_MODEL = "deepseek-v4-pro";
+const ASR_URL = "https://api.deepseek.com/v1/tools/asr";
+const MAX_WAV_BYTES = 44 + 120 * 16000 * 2;
 const USAGE_TABLE = "ai_usage";
 
 const MAX_INPUT_CHARS = 12000;
@@ -101,6 +104,32 @@ function estimateTokens(...parts: string[]): number {
   // Rough accounting only: ~4 characters per token. Used for usage stats.
   const chars = parts.reduce((n, p) => n + (p ? p.length : 0), 0);
   return Math.max(1, Math.round(chars / 4));
+}
+
+// Only accept the bounded, canonical WAV format emitted by the workspace.
+async function readAudio(req: Request): Promise<Blob | null> {
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let length = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    length += value.byteLength;
+    if (length > MAX_WAV_BYTES) { await reader.cancel(); return null; }
+    chunks.push(new Uint8Array(value));
+  }
+  if (length <= 44 || length % 2 !== 0) return null;
+  const audio = new Blob(chunks, {type: "audio/wav"});
+  const header = new DataView(await audio.slice(0, 44).arrayBuffer());
+  if (header.getUint32(0) !== 0x52494646 || header.getUint32(4, true) !== length - 8 ||
+      header.getUint32(8) !== 0x57415645 || header.getUint32(12) !== 0x666d7420 ||
+      header.getUint32(16, true) !== 16 || header.getUint16(20, true) !== 1 ||
+      header.getUint16(22, true) !== 1 || header.getUint32(24, true) !== 16000 ||
+      header.getUint32(28, true) !== 32000 || header.getUint16(32, true) !== 2 ||
+      header.getUint16(34, true) !== 16 || header.getUint32(36) !== 0x64617461 ||
+      header.getUint32(40, true) !== length - 44) return null;
+  return audio;
 }
 
 // ---------- quota accounting ----------
@@ -227,31 +256,30 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   // 2. Parse and validate the request.
-  let body: Record<string, unknown> = {};
-  try {
-    body = (await req.json()) as Record<string, unknown>;
-  } catch {
-    return json({ error: "bad_request", message: "Body must be JSON." }, 400);
+  const isAudio = req.headers.get("Content-Type")?.split(";")[0].trim() === "audio/wav";
+  let upstreamBody: BodyInit;
+  let inputText = "";
+  if (isAudio) {
+    const audio = await readAudio(req).catch(() => null);
+    if (!audio) return json({ error: "bad_request", message: "Expected up to two minutes of mono 16 kHz PCM WAV." }, 400);
+    const form = new FormData();
+    form.append("file", audio, "answer.wav");
+    upstreamBody = form;
+  } else {
+    const body = await req.json().catch(() => null);
+    const messages = sanitizeMessages(body?.messages);
+    if (!messages) return json({ error: "bad_request", message: "Expected a list of messages." }, 400);
+    inputText = messages.map(m => m.content).join("");
+    if (inputText.length > MAX_INPUT_CHARS) return json({ error: "bad_request", message: "Input too long." }, 413);
+    upstreamBody = JSON.stringify({
+      model: DEEPSEEK_MODEL, messages,
+      thinking: {type: "disabled"},
+      ...(body.format === "json" ? {response_format: {type: "json_object"}} : {}),
+      temperature: clampNumber(Number(body.temperature), 0.7, 0, MAX_TEMPERATURE),
+      max_tokens: Math.round(clampNumber(Number(body.max_tokens), MAX_TOKENS_CAP, 1, MAX_TOKENS_CAP)),
+      stream: false,
+    });
   }
-  if (!body || typeof body !== "object") {
-    return json({ error: "bad_request", message: "Body must be a JSON object." }, 400);
-  }
-
-  const messages = sanitizeMessages(body.messages);
-  if (!messages) {
-    return json({ error: "bad_request", message: "messages must be a non-empty array of {role, content}." }, 400);
-  }
-
-  const inputChars = messages.reduce((n, m) => n + m.content.length, 0);
-  if (inputChars > MAX_INPUT_CHARS) {
-    return json({
-      error: "bad_request",
-      message: "Input too long: " + inputChars + " characters (max " + MAX_INPUT_CHARS + ").",
-    }, 413);
-  }
-
-  const temperature = clampNumber(Number(body.temperature), 0.7, 0, MAX_TEMPERATURE);
-  const maxTokens = Math.round(clampNumber(Number(body.max_tokens), MAX_TOKENS_CAP, 1, MAX_TOKENS_CAP));
 
   const deepseekKey = Deno.env.get("DEEPSEEK_API_KEY") ?? "";
   if (!deepseekKey) {
@@ -305,38 +333,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // 4. Call DeepSeek.
   let content = "";
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), DEEPSEEK_TIMEOUT_MS);
-    let aiResponse: Response | null = null;
-    try {
-      aiResponse = await fetch(DEEPSEEK_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + deepseekKey,
-        },
-        body: JSON.stringify({
-          model: DEEPSEEK_MODEL,
-          messages,
-          temperature,
-          max_tokens: maxTokens,
-          stream: false,
-        }),
-        signal: controller.signal,
-      });
-    } finally {
-      clearTimeout(timer);
+    const headers = new Headers({ Authorization: "Bearer " + deepseekKey });
+    if (!isAudio) headers.set("Content-Type", "application/json");
+    const response = await fetch(isAudio ? ASR_URL : DEEPSEEK_URL, {
+      method: "POST", headers, body: upstreamBody, signal: AbortSignal.timeout(DEEPSEEK_TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      console.error("DeepSeek request failed", response.status);
+      return json({ error: "upstream", message: "The AI provider returned an error (" + response.status + ")." }, 502);
     }
-
-    if (!aiResponse || !aiResponse.ok) {
-      const status = aiResponse ? aiResponse.status : 0;
-      const detail = aiResponse ? await aiResponse.text().catch(() => "") : "";
-      console.error("DeepSeek error", status, detail.slice(0, 500));
-      return json({ error: "upstream", message: "The AI provider returned an error (" + status + ")." }, 502);
-    }
-
-    const aiData = await aiResponse.json();
-    content = aiData?.choices?.[0]?.message?.content ?? "";
+    const data = await response.json();
+    content = isAudio ? data.text : data.choices?.[0]?.message?.content;
   } catch (err) {
     console.error("DeepSeek request failed", err);
     return json({ error: "upstream", message: "The AI provider is unreachable right now." }, 502);
@@ -349,7 +356,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // 5. Count the successful call once; never fail the answer on a bookkeeping error.
   let newRequests = used + 1;
   try {
-    const inputText = messages.map((m) => m.content).join("\n");
     newRequests = await incrementUsage(admin, user.id, day, estimateTokens(inputText, content));
   } catch (err) {
     console.error("Could not update ai_usage", err);

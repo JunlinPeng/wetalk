@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wetalk - Practice</title>
+  <title data-i18n>Wetalk - Practice</title>
   <meta name="description" content="Wetalk practice workspace: impromptu speech, Vericant interview and TOEFL speaking with AI feedback." />
   <meta property="og:title" content="Wetalk - Practice" />
   <meta property="og:description" content="Practice out loud, score on the real rubric. Impromptu Speech, Vericant Interview and TOEFL Speaking, free in your browser." />
@@ -43,30 +43,30 @@
         <span class="brand-mark">W</span>
         <div class="brand-text">
           <div class="brand-name">Wetalk</div>
-          <div class="brand-sub">Speech Practice</div>
+          <div class="brand-sub" data-i18n>Speech Practice</div>
         </div>
       </div>
 
-      <button class="mobile-menu-btn" id="v2MobileMenu" type="button" aria-label="Open settings" title="Settings" aria-haspopup="dialog">&#9881;</button>
-      <button class="sidebar__new" id="btnNewWork">+ New Practice</button>
+      <button class="mobile-menu-btn" id="v2MobileMenu" type="button" data-i18n-attrs="aria-label title" aria-label="Open settings" title="Settings" aria-haspopup="dialog">&#9881;</button>
+      <button class="sidebar__new" id="btnNewWork" data-i18n>+ New Practice</button>
 
-      <div class="sidebar__section-title">Previous Work</div>
+      <div class="sidebar__section-title" data-i18n>Previous Work</div>
       <div class="sidebar__list" id="historyList">
-        <div class="sidebar__empty" id="historyEmpty">No practice yet.<br />Start your first session.</div>
+        <div class="sidebar__empty" id="historyEmpty"><span data-i18n>No practice yet.</span><br /><span data-i18n>Start your first session.</span></div>
       </div>
 
       <div class="sidebar__user" id="v2UserBlock" hidden>
         <span class="sidebar__avatar" id="v2Avatar">?</span>
         <span class="sidebar__user-meta">
           <span class="sidebar__user-name" id="v2Username"></span>
-          <span class="sidebar__user-sub">Cloud sync on</span>
+          <span class="sidebar__user-sub" data-i18n>Cloud sync on</span>
         </span>
-        <button class="sidebar__signout" id="v2SignOut" type="button">Sign out</button>
+        <button class="sidebar__signout" id="v2SignOut" type="button" data-i18n>Sign out</button>
       </div>
 
       <div class="sidebar__foot">
-        <button class="sidebar__foot-btn" id="btnSettings">⚙ Settings</button>
-        <button class="sidebar__foot-btn" id="btnClearHistory">Clear history</button>
+        <button class="sidebar__foot-btn" id="btnSettings" data-i18n>⚙ Settings</button>
+        <button class="sidebar__foot-btn" id="btnClearHistory" data-i18n>Clear history</button>
       </div>
     </aside>
 
@@ -75,24 +75,24 @@
       <!-- ---------- HOME ---------- -->
       <section class="view" id="view-home">
         <header class="home__header">
-          <h1>Your practice desk</h1>
-          <p class="home__sub">Each section has its own daily assignment and practice history.</p>
+          <h1 data-i18n>Your practice desk</h1>
+          <p class="home__sub" data-i18n>Each section has its own daily assignment and practice history.</p>
         </header>
         <div class="mode-grid">
           <button class="mode-card" data-mode="impromptu">
-            <h2>Impromptu Speech</h2>
-            <p>Start with a minute to prepare and up to three minutes to speak.</p>
-            <span class="mode-card__go">Start &rarr;</span>
+            <h2 data-i18n>Impromptu Speech</h2>
+            <p data-i18n>Start with a minute to prepare and up to three minutes to speak.</p>
+            <span class="mode-card__go" data-i18n>Start &rarr;</span>
           </button>
           <button class="mode-card" data-mode="interview">
-            <h2>Vericant Interview</h2>
-            <p>Work through five interview sections, including a picture task and follow-up questions.</p>
-            <span class="mode-card__go">Start &rarr;</span>
+            <h2 data-i18n>Vericant Interview</h2>
+            <p data-i18n>Work through five interview sections, including a picture task and follow-up questions.</p>
+            <span class="mode-card__go" data-i18n>Start &rarr;</span>
           </button>
           <button class="mode-card" data-mode="toefl">
-            <h2>TOEFL Oral Preparation</h2>
-            <p>Start with four timed answers, then practise the part that needs work.</p>
-            <span class="mode-card__go">Start &rarr;</span>
+            <h2 data-i18n>TOEFL Oral Preparation</h2>
+            <p data-i18n>Start with four timed answers, then practise the part that needs work.</p>
+            <span class="mode-card__go" data-i18n>Start &rarr;</span>
           </button>
         </div>
       </section>
@@ -100,10 +100,10 @@
       <!-- ---------- IMPROMPTU ---------- -->
       <section class="view" id="view-impromptu" hidden>
         <header class="view__header">
-          <h1>Impromptu Speech</h1>
-          <p>Set your language, difficulty and subject field, then generate a topic.</p>
+          <h1 data-i18n>Impromptu Speech</h1>
+          <p data-i18n>Set your language, difficulty and subject field, then generate a topic.</p>
         </header>
-        <section class="daily-panel" id="dailySection-impromptu" aria-label="Daily practice plan" hidden></section>
+        <section class="daily-panel" id="dailySection-impromptu" aria-label="Daily practice plan" data-i18n-attrs="aria-label" hidden></section>
 
         <div class="controls">
           <div class="dropdown" id="ddLang">
@@ -133,70 +133,70 @@
 
         <div class="topic-stage">
           <div class="topic-window" id="topicWindow">
-            <div class="topic-text" id="topicText">Your topic will appear here</div>
+            <div class="topic-text" id="topicText"><span data-i18n>Your topic will appear here</span></div>
           </div>
           <div class="topic-actions">
-            <button class="btn btn--primary btn--spin" id="btnSpin">Draw a topic</button>
+            <button class="btn btn--primary btn--spin" id="btnSpin" data-i18n>Draw a topic</button>
           </div>
         </div>
         <div class="topic-meta" id="topicMeta"></div>
         <div class="practice-actions" id="practiceActions" hidden>
-          <button class="btn btn--primary" id="btnBegin">Begin Practice &rarr;</button>
-          <button class="btn btn--ghost" id="btnRespin">New Topic</button>
+          <button class="btn btn--primary" id="btnBegin" data-i18n>Begin Practice &rarr;</button>
+          <button class="btn btn--ghost" id="btnRespin" data-i18n>New Topic</button>
         </div>
       </section>
 
       <!-- ---------- INTERVIEW (Vericant) ---------- -->
       <section class="view" id="view-interview" hidden>
         <header class="view__header">
-          <h1>Vericant Interview</h1>
-          <p>Generate the full 5-section Vericant interview, then walk through it under the timer.</p>
+          <h1 data-i18n>Vericant Interview</h1>
+          <p><span data-i18n>Generate the full 5-section Vericant interview, then walk through it under the timer.</span></p>
         </header>
-        <section class="daily-panel" id="dailySection-interview" aria-label="Daily practice plan" hidden></section>
+        <section class="daily-panel" id="dailySection-interview" aria-label="Daily practice plan" data-i18n-attrs="aria-label" hidden></section>
 
         <div class="topic-stage">
           <div class="topic-window">
-            <div class="topic-text" id="interviewText">Your 5-section interview will appear here</div>
+            <div class="topic-text" id="interviewText"><span data-i18n>Your 5-section interview will appear here</span></div>
           </div>
           <div class="topic-actions">
-            <button class="btn btn--primary btn--spin" id="btnInterviewSpin">Generate interview</button>
+            <button class="btn btn--primary btn--spin" id="btnInterviewSpin"><span data-i18n>Generate interview</span></button>
           </div>
         </div>
         <div class="framework" id="interviewFramework" hidden></div>
         <div class="practice-actions" id="interviewActions" hidden>
-          <button class="btn btn--primary" id="btnInterviewBegin">Begin Interview &rarr;</button>
-          <button class="btn btn--ghost" id="btnInterviewRespin">New Interview</button>
+          <button class="btn btn--primary" id="btnInterviewBegin"><span data-i18n>Begin Interview &rarr;</span></button>
+          <button class="btn btn--ghost" id="btnInterviewRespin"><span data-i18n>New Interview</span></button>
         </div>
       </section>
 
       <!-- ---------- TOEFL ---------- -->
       <section class="view" id="view-toefl" hidden>
         <header class="view__header">
-          <h1>TOEFL Oral Preparation</h1>
-          <p>Four official TOEFL questions, read aloud one at a time. Listen, answer within 45 seconds, then get a TOEFL-rubric score and AI feedback.</p>
+          <h1 data-i18n>TOEFL Oral Preparation</h1>
+          <p><span data-i18n>Four official TOEFL questions, read aloud one at a time. Listen, answer within 45 seconds, then get a TOEFL-rubric score and AI feedback.</span></p>
         </header>
-        <section class="daily-panel" id="dailySection-toefl" aria-label="Daily practice plan" hidden></section>
+        <section class="daily-panel" id="dailySection-toefl" aria-label="Daily practice plan" data-i18n-attrs="aria-label" hidden></section>
 
         <div class="topic-stage">
           <div class="topic-window">
-            <div class="topic-text" id="toeflText">Your TOEFL interview set will appear here</div>
+            <div class="topic-text" id="toeflText"><span data-i18n>Your TOEFL interview set will appear here</span></div>
           </div>
           <div class="topic-actions">
-            <button class="btn btn--primary btn--spin" id="btnToeflSpin">Generate questions</button>
+            <button class="btn btn--primary btn--spin" id="btnToeflSpin"><span data-i18n>Generate questions</span></button>
           </div>
         </div>
         <div class="practice-actions" id="toeflActions" hidden>
-          <button class="btn btn--primary" id="btnToeflBegin">Begin Answering &rarr;</button>
-          <button class="btn btn--ghost" id="btnToeflRespin">New Set</button>
+          <button class="btn btn--primary" id="btnToeflBegin"><span data-i18n>Begin Answering &rarr;</span></button>
+          <button class="btn btn--ghost" id="btnToeflRespin"><span data-i18n>New Set</span></button>
         </div>
       </section>
 
       <!-- ---------- SHARED PRACTICE ---------- -->
       <section class="view" id="view-practice" hidden>
         <header class="view__header view__header--compact">
-          <div class="practice__mode" id="practiceModeLabel">Impromptu Speech</div>
+          <div class="practice__mode" id="practiceModeLabel"><span data-i18n>Impromptu Speech</span></div>
           <div class="practice__step" id="practiceStep" hidden></div>
-          <h1 class="practice__prompt" id="practicePrompt">Topic</h1>
+          <h1 class="practice__prompt" id="practicePrompt"><span data-i18n>Topic</span></h1>
           <p class="daily-label" id="practiceGoal" hidden></p>
         </header>
 
@@ -210,75 +210,78 @@
             </svg>
             <div class="timer-dial__label">
               <span class="rec-dot" id="recDot" hidden></span>
-              <span class="timer__phase" id="timerPhase">Ready</span>
+              <span class="timer__phase" id="timerPhase"><span data-i18n>Ready</span></span>
             </div>
             <div class="timer__time" id="timerTime">7:00</div>
           </div>
-          <div class="timer__hint" id="timerHint">Press &ldquo;Start Prep&rdquo; to begin.</div>
+          <div class="timer__hint" id="timerHint"><span data-i18n>Press &ldquo;Start Prep&rdquo; to begin.</span></div>
         </div>
 
         <div class="practice__controls">
-          <button class="btn btn--primary" id="btnStartPrep">Start Prep</button>
-          <button class="btn btn--primary" id="btnStartSpeaking" hidden>Start Speaking</button>
-          <button class="btn btn--danger" id="btnFinish" hidden>Finish</button>
-          <button class="btn btn--ghost" id="btnReplay" hidden>🔊 Replay question</button>
+          <button class="btn btn--primary" id="btnStartPrep" data-i18n>Start Prep</button>
+          <button class="btn btn--primary" id="btnStartSpeaking" hidden data-i18n>Start Speaking</button>
+          <button class="btn btn--danger" id="btnFinish" hidden><span data-i18n>Finish</span></button>
+          <button class="btn btn--ghost" id="btnReplay" hidden data-i18n>🔊 Replay question</button>
         </div>
 
         <div class="transcript">
           <div class="transcript__head">
-            <span class="transcript__title">Live transcript</span>
-            <span class="transcript__status" id="transcriptStatus">idle</span>
+            <span class="transcript__title" data-i18n>Live transcript</span>
+            <span class="transcript__status" id="transcriptStatus"><span data-i18n>idle</span></span>
           </div>
-          <div class="transcript__box" id="transcriptBox">Your spoken words will appear here as you speak.</div>
-          <textarea class="transcript__manual" id="transcriptManual" aria-label="Type what you said" placeholder="Live transcription not available here — type what you said instead (optional)." hidden></textarea>
+          <div class="transcript__box" id="transcriptBox"><span data-i18n>Your spoken words will appear here as you speak.</span></div>
+          <textarea class="transcript__manual" id="transcriptManual" data-i18n-attrs="aria-label placeholder" aria-label="Type what you said" placeholder="Live transcription not available here — type what you said instead (optional)." hidden></textarea>
+          <button class="btn btn--primary" id="btnUseTranscript" type="button" hidden data-i18n>Use this transcript</button>
         </div>
       </section>
 
       <!-- ---------- SHARED RESULTS ---------- -->
       <section class="view" id="view-results" hidden>
         <header class="view__header">
-          <h1>Results</h1>
-          <p id="resultsPrompt">Your prompt</p>
+          <h1 data-i18n>Results</h1>
+          <p id="resultsPrompt"><span data-i18n>Your prompt</span></p>
         </header>
-        <section class="daily-panel" id="dailyResult" aria-label="Daily practice feedback" hidden></section>
+        <section class="daily-panel" id="dailyResult" aria-label="Daily practice feedback" data-i18n-attrs="aria-label" hidden></section>
 
         <div class="overall">
           <div class="overall__badge" id="overallBadge">–</div>
-          <div class="overall__label" id="overallLabel">Overall score</div>
+          <div class="overall__label" id="overallLabel"><span data-i18n>Overall score</span></div>
           <div class="overall__meta" id="overallMeta"></div>
         </div>
 
         <div class="ai-overall" id="aiOverall" hidden></div>
 
+        <section class="daily-panel" id="resultCoachPlan" hidden></section>
         <div class="scores" id="scoresList"></div>
         <div class="tips" id="tipsList"></div>
 
         <div class="questions" id="questionsList" hidden></div>
 
         <div class="results__transcript" id="resultsTranscriptWrap">
-          <div class="transcript__title">Your transcript</div>
+          <div class="transcript__title" data-i18n>Your transcript</div>
           <div class="transcript__box transcript__box--readonly" id="resultsTranscript"></div>
         </div>
 
         <div class="results__actions">
-          <button class="btn btn--primary" id="btnSave">Save to My Work</button>
-          <button class="btn btn--ghost" id="btnShare">Share Result</button>
-          <button class="btn btn--ghost" id="btnAgain">Practice Again</button>
-          <button class="btn btn--ghost" id="btnHome">Back to Home</button>
+          <button class="btn btn--primary" id="btnSave"><span data-i18n>Save to My Work</span></button>
+          <button class="btn btn--ghost" id="btnShare" data-i18n>Share Result</button>
+          <button class="btn btn--ghost" id="btnAgain" data-i18n>Practice Again</button>
+          <button class="btn btn--ghost" id="btnHome" data-i18n>Back to Home</button>
         </div>
       </section>
 
       <!-- ---------- HISTORY DETAIL ---------- -->
       <section class="view" id="view-history" hidden>
         <header class="view__header">
-          <h1 id="historyTitle">Session</h1>
+          <h1 id="historyTitle"><span data-i18n>Session</span></h1>
           <p id="historySub"></p>
         </header>
-        <section class="daily-panel" id="dailyHistory" aria-label="Daily practice feedback" hidden></section>
+        <section class="daily-panel" id="dailyHistory" aria-label="Daily practice feedback" data-i18n-attrs="aria-label" hidden></section>
+        <section class="daily-panel" id="historyCoachPlan" hidden></section>
         <div class="history-detail" id="historyDetail"></div>
         <div class="results__actions">
-          <button class="btn btn--ghost" id="btnHistoryBack">&larr; Back</button>
-          <button class="btn btn--danger" id="btnHistoryDelete">Delete</button>
+          <button class="btn btn--ghost" id="btnHistoryBack" data-i18n>&larr; Back</button>
+          <button class="btn btn--danger" id="btnHistoryDelete" data-i18n>Delete</button>
         </div>
       </section>
     </main>
@@ -287,38 +290,52 @@
   <!-- ===================== SETTINGS MODAL ===================== -->
   <dialog class="modal" id="settingsModal" aria-labelledby="settingsTitle" hidden>
     <div class="modal__card">
-      <h2 class="modal__title" id="settingsTitle">Settings</h2>
-      <p class="modal__hint" id="aiStatus" style="margin-bottom:10px">
+      <h2 class="modal__title" id="settingsTitle" data-i18n>Settings</h2>
+      <label class="modal__label" for="appLanguage" data-i18n>App language</label>
+      <select class="modal__input" id="appLanguage">
+        <option value="system" data-i18n>Follow device language</option>
+        <option value="en" lang="en">English</option>
+        <option value="es" lang="es">Español</option>
+        <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+      </select>
+      <div id="cloudSpeechOption" class="modal__hint" hidden>
+        <label><input type="checkbox" id="cloudSpeech" autocomplete="off" /> <span data-i18n>Transcribe recordings with DeepSeek</span></label>
+        <p data-i18n>For this visit, send each recorded answer to DeepSeek when you finish speaking. Review the words before scoring. Longer recordings use one request per audio segment.</p>
+      </div>
+      <p class="modal__hint" id="aiStatus" style="margin-bottom:10px"><span data-i18n>
         AI feedback status is loading...
-      </p>
-      <p class="modal__hint">
+      </span></p>
+      <p class="modal__hint" data-i18n>
         AI feedback is included with your Wetalk account, and your previous work is
         synced to it. Rule-based coaching tips always work, even without AI.
       </p>
       <div class="modal__actions">
-        <button class="btn btn--ghost" id="btnSignOutModal" type="button">Sign out</button>
-        <button class="btn btn--primary" id="btnSettingsSave" autofocus>Done</button>
+        <button class="btn btn--ghost" id="btnSignOutModal" type="button" data-i18n>Sign out</button>
+        <button class="btn btn--primary" id="btnSettingsSave" autofocus data-i18n>Done</button>
       </div>
     </div>
   </dialog>
 
   <script src="js/practice-source.js"></script>
+  <script src="v2/js/messages.js?v=2"></script>
+  <script src="v2/js/language.js?v=1"></script>
   <script src="js/config.js"></script>
   <script src="js/vendor/supabase.js"></script>
-  <script src="js/auth.js"></script>
+  <script src="js/auth.js?v=2"></script>
   <script>
     // The practice workspace is for signed-in accounts only.
     if (!WetalkAuth.requireAuth()) { document.documentElement.style.display = "none"; }
   </script>
-  <script src="js/llm.js"></script>
+  <script src="js/llm.js?v=2"></script>
   <script src="js/ui.js"></script>
   <script src="v2/js/data.js?v=7"></script>
   <script src="v2/js/topics.js?v=7"></script>
-  <script src="v2/js/v2-ai.js?v=2"></script>
-  <script src="v2/js/v2-cloud.js?v=4"></script>
-  <script src="v2/js/daily-plan.js?v=1"></script>
-  <script src="v2/js/daily-view.js?v=1"></script>
-  <script src="v2/js/app.js?v=14"></script>
+  <script src="v2/js/speech-recording.js?v=1"></script>
+  <script src="v2/js/v2-ai.js?v=3"></script>
+  <script src="v2/js/v2-cloud.js?v=5"></script>
+  <script src="v2/js/daily-plan.js?v=2"></script>
+  <script src="v2/js/daily-view.js?v=2"></script>
+  <script src="v2/js/app.js?v=16"></script>
   <script>
     (function () {
       "use strict";

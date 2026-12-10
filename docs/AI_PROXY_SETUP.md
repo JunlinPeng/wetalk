@@ -125,8 +125,15 @@ Other error JSON (all CORS-enabled):
 | 503 | `no_key` | `DEEPSEEK_API_KEY` secret is missing |
 
 Request limits enforced by the function: `temperature` clamped to 0..0.7,
-`max_tokens` clamped to 1..1200, model fixed to `deepseek-chat`,
-45 s DeepSeek request timeout.
+`max_tokens` clamped to 1..1200, coaching model fixed to `deepseek-v4-pro`,
+45 s DeepSeek request timeout. The same authenticated endpoint also accepts `audio/wav`
+(mono 16 kHz, 16-bit PCM, at most 120 seconds). It forwards the audio to DeepSeek Speech
+to Text and returns the transcript in `content`. Each successful segment and coaching
+review counts toward the existing quotas. The browser splits longer answers before upload.
+The site stores transcripts and training plans with saved sessions. It does not store audio.
+
+[DeepSeek model rates](https://api-docs.deepseek.com/quick_start/pricing/) and
+[speech transcription limits and rates](https://api-docs.deepseek.com/guides/asr/).
 
 ## 6. Test with curl
 

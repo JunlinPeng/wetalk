@@ -98,7 +98,7 @@ module.exports = {
       if (!/^<!doctype html>/i.test(html.trim())) problems.push("missing <!doctype html>");
       if (!/<html[^>]*\blang=/i.test(html)) problems.push("missing <html lang>");
       if (!/<meta[^>]*charset=/i.test(html)) problems.push("missing charset meta");
-      if (!/<title>[^<]+<\/title>/i.test(html)) problems.push("missing <title>");
+      if (!/<title\b[^>]*>[^<]+<\/title>/i.test(html)) problems.push("missing <title>");
       if (!/<meta[^>]*name=["']viewport["']/i.test(html)) problems.push("missing viewport meta");
       if (problems.length) ctx.fail(pageName + " document shell", problems.join("; "));
       else ctx.pass(pageName + " document shell");

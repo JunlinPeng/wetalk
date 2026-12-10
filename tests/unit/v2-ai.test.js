@@ -22,6 +22,7 @@ function fixture(observation, options = {}) {
       return JSON.stringify({
         overall: "Connect the example to the question.",
         questions: Array.from({ length: options.answers || 1 }, () => ({ feedback: "A specific example." })),
+        trainingPlan: options.plan,
         coachObservation: observation
       });
     }
@@ -82,4 +83,14 @@ test("a missing transcript uses local feedback without spending a request", asyn
 test("quota errors propagate to the app's local assessment fallback", async () => {
   const { ai, payload } = fixture(assessment, { fail: true });
   await assert.rejects(ai.requestFeedback(payload), { code: "quota_exceeded" });
+});
+
+test("training plans need evidence from the reviewed answer and a checkable next step", async () => {
+  const plan = {skill: "content", questionIndex: 0, evidence, exercise: "Describe the bus ride, then explain its consequence.",
+    successCriterion: "I connected the missed quiz to my point."};
+  for (const change of [null, {questionIndex: 3}, {evidence: "I won"}, {skill: "delivery"}, {exercise: ""}]) {
+    const {ai, payload} = fixture(assessment, {plan: {...plan, ...change}});
+    const result = await ai.requestFeedback(payload);
+    assert.deepEqual(JSON.parse(JSON.stringify(result.trainingPlan)), change ? null : plan);
+  }
 });

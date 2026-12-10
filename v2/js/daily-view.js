@@ -2,6 +2,8 @@
 (function (global) {
   "use strict";
 
+  const {text: t, setText} = global.WetalkLanguage;
+
   const resources = [
     {
       topic: /\b(music|instruments?|piano|violin|guitar|musicians?)\b|音乐|樂器|乐器|音楽/i,
@@ -25,7 +27,7 @@
 
   function append(parent, tag, text, className) {
     const node = document.createElement(tag);
-    node.textContent = text;
+    if (text) setText(node, text);
     if (className) node.className = className;
     parent.appendChild(node);
     return node;
@@ -39,24 +41,26 @@
   }
 
   function timing(seconds) {
-    if (seconds === 0) return "0 seconds";
+    if (seconds === 0) return t("{count} seconds", {count: 0});
     const minutes = Math.floor(seconds / 60);
     const remainder = seconds % 60;
-    if (!minutes) return remainder + " seconds";
-    if (!remainder) return minutes + (minutes === 1 ? " minute" : " minutes");
-    return minutes + " min " + remainder + " sec";
+    if (!minutes) return t("{count} seconds", {count: remainder});
+    if (!remainder) return t(minutes === 1 ? "{count} minute" : "{count} minutes", {count: minutes});
+    return t("{minutes} min {seconds} sec", {minutes, seconds: remainder});
   }
 
   function assignmentDetails(parent, assignment) {
     if (Number.isFinite(assignment.speakSec)) {
-      const prep = assignment.prepSec ? timing(assignment.prepSec) + " to prepare" : "Start with the question";
-      append(parent, "p", prep + " · Up to " + timing(assignment.speakSec) + " to answer", "daily-label");
+      append(parent, "p", () => {
+        const prep = assignment.prepSec ? t("{time} to prepare", {time: timing(assignment.prepSec)}) : t("Start with the question");
+        return prep + " · " + t("Up to {time} to answer", {time: timing(assignment.speakSec)});
+      }, "daily-label");
     }
     append(parent, "p", assignment.instructions);
     if (assignment.kind === "drill") {
       append(parent, "h3", "What to aim for");
       append(parent, "p", assignment.successCriterion);
-      append(parent, "p", assignment.successes + " of 2 successful attempts at this level", "daily-label");
+      append(parent, "p", () => t("{count} of 2 successful attempts at this level", {count: assignment.successes}), "daily-label");
     }
   }
 
@@ -71,7 +75,7 @@
     rounds.slice(0, 7).forEach(round => {
       const { assignment, assessment } = round.dailyPlan;
       const row = append(list, "li", "");
-      append(row, "strong", assignment.day + " · " + assignment.title);
+      append(row, "strong", () => assignment.day + " · " + t(assignment.title));
       append(row, "p", assessment.feedback);
     });
   }
@@ -122,7 +126,7 @@
     }
     append(aside, "p", starter);
     if (!resource) return;
-    const link = append(aside, "a", resource.title + " · TED-Ed (English)");
+    const link = append(aside, "a", () => resource.title + " · " + t("TED-Ed (English)"));
     link.href = resource.url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
@@ -136,10 +140,10 @@
     panel.hidden = !(plan && plan.assignment && plan.assessment);
     if (panel.hidden) return;
     const { assignment, assessment } = plan;
-    append(panel, "p", "Daily practice · " + assignment.day, "daily-label");
+    append(panel, "p", () => t("Daily practice · {day}", {day: assignment.day}), "daily-label");
     append(panel, "h2", assignment.title);
     append(panel, "p", assessment.feedback);
-    if (assessment.evidence) append(panel, "blockquote", assessment.evidence);
+    if (assessment.evidence) append(panel, "blockquote", "").textContent = assessment.evidence;
     const hasLaterAssignment = history.some(item => item.mode === result.mode &&
       item.dailyPlan?.assignment?.day > assignment.day);
     if (assessment.canSelfCheck && !hasLaterAssignment && typeof onSelfCheck === "function") {
@@ -156,7 +160,7 @@
       (!item.dailyPlan?.assignment || item.dailyPlan.assignment.day < assignment.day) && item.startedAt <= result.startedAt);
     const next = global.WetalkDailyPlan.getAssignment(result.mode, [...prior, result], nextDay);
     const preview = append(panel, "div", "", "daily-next");
-    append(preview, "h3", "Next assignment · " + next.title);
+    append(preview, "h3", () => t("Next assignment · {title}", {title: t(next.title)}));
     if (next.reason && next.reason !== assessment.feedback) append(preview, "p", next.reason);
     assignmentDetails(preview, next);
   }
