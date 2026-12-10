@@ -302,6 +302,7 @@
     </div>
   </dialog>
 
+  <script src="js/practice-source.js"></script>
   <script src="js/config.js"></script>
   <script src="js/vendor/supabase.js"></script>
   <script src="js/auth.js"></script>
@@ -314,7 +315,7 @@
   <script src="v2/js/data.js?v=7"></script>
   <script src="v2/js/topics.js?v=7"></script>
   <script src="v2/js/v2-ai.js?v=2"></script>
-  <script src="v2/js/v2-cloud.js?v=3"></script>
+  <script src="v2/js/v2-cloud.js?v=4"></script>
   <script src="v2/js/daily-plan.js?v=1"></script>
   <script src="v2/js/daily-view.js?v=1"></script>
   <script src="v2/js/app.js?v=14"></script>
@@ -351,9 +352,6 @@
       } catch (e) { /* signed-out visitors are redirected above */ }
     })();
   </script>
-  <!-- Analytics: GoatCounter (free, cookieless, no personal data).
-       Replace YOUR-SITE with the site code from goatcounter.com - see docs/LAUNCH.md step 1. -->
-  <script data-goatcounter="https://YOUR-SITE.goatcounter.com/count"
-          async src="//gc.zgo.at/count.js"></script>
+  <script>WetalkPracticeSource.tagLinks(); WetalkPracticeSource.connect();</script>
 </body>
 </html>

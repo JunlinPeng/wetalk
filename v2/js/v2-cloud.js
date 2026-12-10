@@ -166,13 +166,16 @@
   // the item verbatim, so every score/tip/transcript survives the round trip.
   function toRow(item, uid) {
     if (!item || typeof item !== "object" || item.id == null || item.id === "") return null;
+    var referral = global.WetalkPracticeSource;
+    var source = referral && referral.forAccount(uid);
+    var payload = source ? Object.assign({}, item, { wetalk_first_source: source }) : item;
     return {
       id: String(item.id),
       user_id: uid != null ? String(uid) : null,
       mode: item.mode ? String(item.mode) : "",
       title: item.title ? String(item.title) : "",
       started_at: toIsoStartedAt(item.startedAt),
-      payload: item
+      payload: payload
     };
   }
 

@@ -721,12 +721,16 @@
       if (available === false) {
         return { ok: false, error: "That username is already taken. Try a different one." };
       }
+      var metadata = { username: username };
+      var referral = global.WetalkPracticeSource;
+      if (referral && referral.incoming()) metadata.wetalk_first_source = referral.incoming();
+      var confirmation = "signin.html?confirmed=1";
       return c.auth.signUp({
         email: email,
         password: password,
         options: {
-          data: { username: username },
-          emailRedirectTo: absoluteUrl("signin.html?confirmed=1")
+          data: metadata,
+          emailRedirectTo: absoluteUrl(referral ? referral.link(confirmation) : confirmation)
         }
       });
     }).then(function (res) {

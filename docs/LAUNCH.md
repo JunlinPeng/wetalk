@@ -8,16 +8,13 @@ Live site: https://junlinpeng.github.io/wetalk/
 
 ---
 
-## Step 1 — Switch on analytics **[you]** (5 minutes)
+## Step 1 — Count first saved practices
 
-1. Register a free site at <https://www.goatcounter.com> (pick a site code,
-   e.g. `wetalk` → `wetalk.goatcounter.com`). No email verification delays,
-   no cookies, no personal data — matches our privacy page.
-2. In `index.html` and `app.html`, replace `YOUR-SITE` in the
-   `data-goatcounter` attribute with your site code (one occurrence per file).
-3. Commit and push. Within minutes you will see page views, referrers and
-   browsers in the GoatCounter dashboard — this is how you measure every
-   promotion below.
+Use `?src=social` on approved public posts and `?src=student_group` on invited resource submissions. The link identifies its original distribution even when it is forwarded. Wetalk accepts only those two labels. A visit without a reliably associated label is unknown.
+
+Deploy the first-practice migration after the sessions table and before distributing tagged links. It seeds existing saved sessions with their earliest surviving cloud save date. Practices deleted before deployment cannot be reconstructed. Subsequent deletions of practice history do not count the same account again. The database records the first cloud save, so an offline practice counts when it syncs.
+
+For the report, give a dedicated database login only the `wetalk_pilot_reader` role and run [the weekly query](../supabase/weekly_first_practices.sql). It returns three counts for the last completed Monday–Sunday week in Shanghai. The aggregate view also supports earlier weeks. Keep report credentials in the connection manager. Describe a missing connection or partial first week as such.
 
 ## Step 2 — Get indexed by search engines **[you]** (15 minutes)
 
@@ -166,14 +163,13 @@ for a few days before/after); never repost the same link within a month.
 - Every results screen now has a **Share Result** button (native share sheet
   on phones, clipboard copy on desktop) that posts the score + site link.
   Users recruit users; you don't have to do anything.
-- Watch GoatCounter referrers weekly: double down on whichever channel sends
-  signups, drop the ones that don't.
+- Review first saved practices by link source each week.
 
 ## Weekly rhythm
 
 | Day | Action |
 | --- | --- |
-| Mon | Check GoatCounter referrers + Search Console queries |
+| Mon | Review first practices by source and Search Console queries |
 | Tue | One community post from Step 5 (rotate communities) |
 | Wed | Reply to every comment/question on previous posts |
 | Thu | Ship one improvement users asked for; mention it in the threads |
