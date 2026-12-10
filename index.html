@@ -141,6 +141,7 @@
   </main>
   <footer class="site-foot"><div class="container foot-line"><strong>Wetalk</strong><a href="privacy.html">Privacy</a><a href="signin.html" id="footSignIn">Sign in</a></div></footer>
   <script src="js/warmup.js?v=2"></script>
+  <script src="js/practice-source.js"></script>
   <script src="js/config.js"></script>
   <script src="js/vendor/supabase.js"></script>
   <script src="js/auth.js"></script>
@@ -175,10 +176,6 @@
       if (footSignIn && footSignIn.parentNode) footSignIn.parentNode.removeChild(footSignIn);
     })();
   </script>
-  <!-- Analytics: GoatCounter (free, cookieless, no personal data).
-       Setup: register a free site code at goatcounter.com, then replace
-       YOUR-SITE below. See docs/LAUNCH.md step 1. -->
-  <script data-goatcounter="https://YOUR-SITE.goatcounter.com/count"
-          async src="//gc.zgo.at/count.js"></script>
+  <script>WetalkPracticeSource.tagLinks(); WetalkPracticeSource.connect();</script>
 </body>
 </html>

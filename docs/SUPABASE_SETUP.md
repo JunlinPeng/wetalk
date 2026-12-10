@@ -84,10 +84,11 @@ It also installs:
 The script is **safe to re-run**: it uses `if not exists` /
 `create or replace` and drops each trigger and policy before recreating it.
 
-Existing projects that already ran an older `schema.sql` only need the extra
-migration: `supabase/migrations/20261107_sessions.sql` (adds the v2
-`public.sessions` table + RLS).
-Re-run it after pulling a newer version of `schema.sql`.
+For older installations without the sessions table, first apply
+`supabase/migrations/20261107_sessions.sql`. For first-practice reporting,
+apply [the source migration](../supabase/migrations/20261210134103_first_practice_sources.sql)
+once after the sessions table exists. Follow [the reporting instructions](LAUNCH.md#step-1--count-first-saved-practices)
+to read aggregate counts. The browser does not need a reporting credential.
 
 ---
 

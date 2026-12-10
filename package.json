@@ -8,10 +8,12 @@
     "test:unit": "node --test tests/unit/*.test.js",
     "test:e2e": "node tests/e2e/run.js",
     "serve": "node tests/helpers/static-server.js --port 8104 --root .",
-    "screenshots": "node tests/e2e/run.js --screenshots-only"
+    "screenshots": "node tests/e2e/run.js --screenshots-only",
+    "test:report": "node --test tests/db/first-practices.test.js"
   },
   "devDependencies": {
-    "playwright-core": "^1.64.1"
+    "playwright-core": "^1.64.1",
+    "@electric-sql/pglite": "0.6.3"
   },
   "engines": {
     "node": ">=18"
